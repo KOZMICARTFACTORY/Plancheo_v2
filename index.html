@@ -1735,11 +1735,28 @@ ${al.length?`<div style="flex-basis:100%;font-size:13px">${al.map(esc).join(' ·
 /* Supabase : valeurs par défaut, reconnexion automatique, envoi automatique */
 const SB_URL0='https://dlvkemsfxdbpjoyguiwp.supabase.co',SB_KEY0='sb_publishable_xW-8qV-lg1qfp1yMgzxWhQ_G7dfDORG';
 (function(){const c=P().sb||(P().sb={});if(!c.url&&SB_URL0)c.url=SB_URL0;if(!c.key&&SB_KEY0)c.key=SB_KEY0;
-let last='',busy=0;const ready=()=>{const q=P().sb||{};return q.url&&q.key};
+let last='',busy=0,hold=0;const ready=()=>{const q=P().sb||{};return q.url&&q.key};
 window.sbAutoSet=v=>{P().sb.auto=v?1:0;save();R()};
-const tick=async()=>{if(busy||!ready()||!SBU||(P().sb||{}).auto===0)return;const j=JSON.stringify(S);if(j===last)return;busy=1;try{const cl=await sbClient();const {error}=await cl.from('plancheo_data').upsert({user_id:SBU.id,json:S,updated_at:new Date().toISOString()});if(!error){last=j;P().sb.at=new Date().toLocaleString('fr-FR')}}catch(e){}busy=0};
+const tick=async()=>{if(busy||hold||!ready()||!SBU||(P().sb||{}).auto===0)return;const j=JSON.stringify(S);if(j===last)return;busy=1;try{const cl=await sbClient();const {error}=await cl.from('plancheo_data').upsert({user_id:SBU.id,json:S,updated_at:new Date().toISOString()});if(!error){last=j;P().sb.at=new Date().toLocaleString('fr-FR')}}catch(e){}busy=0};
 setInterval(tick,60000);window.addEventListener('pagehide',()=>{try{tick()}catch(e){}});
-if(ready())setTimeout(async()=>{try{const cl=await sbClient(),{data}=await cl.auth.getSession();if(data.session){SBU=data.session.user;last=JSON.stringify(S);R()}}catch(e){}},1500)})();
+const pick=(m)=>{ui.msg=m};
+const hideLg=()=>{const o=document.getElementById('lg');if(o)o.remove()};
+const showLg=(msg)=>{let o=document.getElementById('lg');if(!o){o=document.createElement('div');o.id='lg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#f1f4ef;color:#14211a;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';document.body.appendChild(o)}
+o.innerHTML=`<div style="background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.15);padding:28px;max-width:420px;width:100%;font-family:inherit"><div style="font-size:34px">🌱</div><h1 style="margin:6px 0 4px;font-size:28px;color:#14211a">Planchéo</h1><p style="margin:0 0 18px;color:#4b5a51">Planification maraîchère : cultures, ventes, équipe et facturation.</p>
+<div style="font-weight:600;margin-bottom:6px">Connexion ou création de compte</div><p style="margin:0 0 10px;font-size:14px;color:#4b5a51">Saisis ton e-mail : tu reçois un lien pour te connecter, sans mot de passe. Si tu n’as pas encore de compte, il est créé automatiquement.</p>
+<input id="lg_mail" type="email" autocomplete="email" placeholder="ton e-mail" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #9aa8a0;border-radius:10px;font-size:16px;color:#14211a;background:#fff" onkeydown="if(event.key==='Enter')lgSend()">
+<button id="lg_btn" style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#13795b;color:#fff;font-size:16px;font-weight:600;cursor:pointer" onclick="lgSend()">Recevoir mon lien de connexion</button>
+<div id="lg_msg" role="status" style="min-height:22px;margin-top:10px;font-size:14px;color:${/impossible|Échec|erreur/i.test(msg||'')?'#b3261e':'#13795b'}">${msg||''}</div>
+<hr style="border:0;border-top:1px solid #d8e0da;margin:14px 0"><button style="width:100%;padding:11px;border:1px solid #9aa8a0;border-radius:10px;background:#fff;color:#14211a;font-size:15px;cursor:pointer" onclick="lgSkip()">Continuer sans compte</button><p style="font-size:12px;color:#4b5a51;margin:8px 0 0">Sans compte, tes données restent seulement dans ce navigateur. Tu pourras te connecter plus tard dans « Compte et profil ».</p></div>`;const i=document.getElementById('lg_mail');if(i)i.focus()};
+window.lgSkip=()=>{try{localStorage.setItem('pl_nolog','1')}catch(e){}hideLg()};
+window.lgSend=async()=>{const m=(document.getElementById('lg_mail')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(m.trim())){showLg('Saisis une adresse e-mail valide.');return}
+const bt=document.getElementById('lg_btn');if(bt){bt.disabled=true;bt.textContent='Envoi…'}
+try{const cl=await sbClient(),{error}=await cl.auth.signInWithOtp({email:m.trim(),options:{emailRedirectTo:back()}});if(error)throw error;showLg('Lien envoyé à '+m.trim()+'. Ouvre ton e-mail (regarde aussi dans les courriers indésirables) et clique sur le lien.')}catch(e){showLg('Connexion impossible : '+e.message)}};
+const remoteCheck=async()=>{hold=1;try{const cl=await sbClient(),{data,error}=await cl.from('plancheo_data').select('json,updated_at').eq('user_id',SBU.id).maybeSingle();if(!error&&data&&data.json&&JSON.stringify(data.json)!==JSON.stringify(S)&&!S.lb){if(confirm('Ton compte contient déjà des données (envoyées le '+new Date(data.updated_at).toLocaleString('fr-FR')+'). Les récupérer sur cet appareil ?\\n\\nOK : récupérer. Annuler : garder les données de cet appareil (elles remplaceront celles du compte).')){S=data.json;nid=Math.max(0,...(S.series||[]).map(s=>s.id))+1;save();last=JSON.stringify(S);R();hold=0;return}}}catch(e){}last=JSON.stringify(S);hold=0};
+let seen=0;const onSess=(u)=>{if(!u||seen===u.id)return;seen=u.id;SBU=u;hideLg();remoteCheck().then(()=>R())};
+if(ready()){let skip=0,has=0;try{skip=localStorage.getItem('pl_nolog');has=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}if(!skip&&!has&&!/access_token|code=/.test(location.href))setTimeout(()=>{if(!SBU)showLg('')},600)}
+if(ready())setTimeout(async()=>{try{const cl=await sbClient();cl.auth.onAuthStateChange((ev,se)=>{if(se&&se.user)onSess(se.user)});const {data}=await cl.auth.getSession();if(data.session)onSess(data.session.user);}catch(e){}},900);
+})();
 Object.assign(TABS,{former:['🎓 Me former',vForm],abo:TABS.abo||['💳 Abonnement',vAbo],formules:['💳 Abonnement',vAbo],materiel:['🚜 Parc matériel',vMat],csv:['📤 Exports CSV',vCsv],cgv:['📜 CGV',vCgv]});
 TABS.formules=['💳 Abonnement',vAboPlus];if(TABS.abo[1]===vAbo)delete TABS.abo;
 })();
