@@ -2655,7 +2655,7 @@ window.plWrapCult=function(){const FL=[['Ma saison',['start','priorites','planni
   mat=[...new Set(S.series.filter(x=>!x.rf&&K[x.id].mat&&K[x.id].st<=TODAY&&K[x.id].fin>=TODAY).map(x=>x.c))].filter(c=>!has('Récolte',c)),
   sem=[...new Set(S.series.filter(x=>K[x.id].sem&&K[x.id].sem>=TODAY&&K[x.id].sem<=addD(TODAY,60)&&!x.sf).map(x=>x.c))].filter(c=>!has('Semence',c)),
   bas=st.filter(r=>r.min!==''&&num(r.q)<=num(r.min)),f=ui.stf||'',n=t=>st.filter(x=>x.type===t).length;
-  const chip=(v,l)=>`<button class="chip ${f===v?'on':''}" onclick="stkF('${v}')">${l}</button>`,sug=(t,u,L)=>L.map(c=>`<button class="btn" onclick="stkAdd('${t}','${esc(c).replace(/'/g,"\\'")}','${u}')">+ ${esc(c)}</button>`).join(' ');
+  const chip=(v,l)=>`<button class="btn ${f===v?'pri':''}" onclick="stkF('${v}')">${l}</button>`,sug=(t,u,L)=>L.map(c=>`<button class="btn" onclick="stkAdd('${t}','${esc(c).replace(/'/g,"\\'")}','${u}')">+ ${esc(c)}</button>`).join(' ');
   const rows=st.filter(x=>!f||x.type===f);
   const head=`<div class="card"><div style="flex:0 0 100%;width:100%"><b>À quoi sert cet onglet ?</b><p class="mut">Tu y notes ce que tu as en réserve. Les <b>récoltes</b> (en kg) alimentent tes commandes et ta boutique : un produit absent ici ne peut pas être vendu. Les <b>semences et plants</b>, <b>amendements</b>, <b>traitements</b> et <b>emballages</b> te préviennent quand il faut recommander (renseigne le seuil d’alerte).</p><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn pri" onclick="stkAdd('Récolte','Nouveau produit','kg')">+ Récolte (kg)</button><button class="btn" onclick="stkAdd('Semence','Nouvelle semence','sachet')">+ Semences</button><button class="btn" onclick="stkAdd('Amendement','Nouvel amendement','kg')">+ Amendement</button><button class="btn" onclick="stkAdd('Emballage','Nouvel emballage','pièce')">+ Emballage</button></div></div></div>`;
   const sg=(mat.length||sem.length||bas.length)?`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Suggestions d’après ton planning</b>${mat.length?`<p class="mut">🥕 En cours de récolte, pas encore en stock :</p>${sug('Récolte','kg',mat)}`:''}${sem.length?`<p class="mut">🌱 À semer d’ici 2 mois, pas de semences en stock :</p>${sug('Semence','sachet',sem)}`:''}${bas.length?`<p class="warn">📦 À recommander : ${esc(bas.map(r=>r.art).join(', '))}</p>`:''}</div></div>`:'';
@@ -5181,6 +5181,46 @@ ${(ui.adv||[]).length?`<div class="wrap"><table><tr><th>Lien<th>Expire<th></tr>$
    const t=TABS.today;if(t&&!t.__ob2){const f=t[1];t[1]=function(){ui.__obk='';return card()+f.apply(this,arguments)};t.__ob2=1}
    ['compte','faq'].forEach(k=>{const t=TABS[k];if(t&&!t.__a1){const f=t[1];t[1]=function(){return (k==='faq'?'':A11())+f.apply(this,arguments)};t.__a1=1}});
    const q=TABS.faq;if(q&&!q.__a2){const f=q[1];q[1]=function(){return A11()+(OB().hide?'<div class="card"><div style="flex:0 0 100%;width:100%"><button class="btn" onclick="obShow()">Réafficher les premiers pas sur Aujourd’hui</button></div></div>':'')+f.apply(this,arguments)};q.__a2=1}}}
+
+ /* ---- Cohérence visuelle : les emoji deviennent des icônes en trait (ou disparaissent) ---- */
+ {const P_={
+  warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  ok:'<path d="M20 6 9 17l-5-5"/>',sq:'<rect width="18" height="18" x="3" y="3" rx="2"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  print:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect width="12" height="8" x="6" y="14"/>',
+  rec:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  bask:'<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+  const M={'⚠':'warn','✅':'ok','✔':'ok','✓':'ok','☑':'ok','⬜':'sq','⏳':'clock','⌛':'clock','🖨':'print','🧾':'rec','❓':'help','❔':'help','🤝':'users','👥':'users','🔒':'lock','📌':'pin','📍':'pin','📦':'box','💧':'drop','📷':'cam','💾':'save','📥':'down','⬇':'down','📤':'up','📅':'cal','🗓':'cal','🧺':'bask','🌱':'leaf','🌿':'leaf','✉':'mail','📧':'mail','ℹ':'info','🔔':'bell'};
+  const DOT={'🔴':'r','🟢':'g','🟡':'y','🟠':'y','⚪':'n','⚫':'n'};
+  const RE=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*️?/gu;
+  const key=e=>e.replace(/️/g,'');
+  const svg=n=>'<svg class="ei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P_[n]+'</svg>';
+  {const d=document.createElement('style');d.textContent='.card{row-gap:8px}.card h3{margin:0 0 4px}.card p{margin:0 0 6px}.card p:last-child{margin-bottom:0}.card b+p.mut{margin-top:4px}.btn{line-height:1.25}.bar{align-items:center}details.card>summary{line-height:1.3}';document.head.appendChild(d)}
+  const st=document.createElement('style');st.textContent='.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.35em;flex:none}.ei:only-child{margin-right:0}.edot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:baseline}.edot.r{background:var(--bad,#c0392b)}.edot.g{background:var(--acc,#13795b)}.edot.y{background:#d9a21b}.edot.n{background:var(--mut,#8a948d)}';document.head.appendChild(st);
+  const clean=t=>t.replace(RE,'').replace(/^\s+/,'').replace(/\s{2,}/g,' ');
+  const pass=root=>{if(!root||!root.nodeType)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE|NOSCRIPT)$/.test(p.tagName)||p.closest('.ei,[contenteditable],#adv_snap'))return NodeFilter.FILTER_REJECT;RE.lastIndex=0;return RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}}),L=[];let n;while(n=w.nextNode())L.push(n);
+   L.forEach(n=>{const p=n.parentElement,inOpt=p.tagName==='OPTION'||p.tagName==='OPTGROUP';if(inOpt){n.nodeValue=clean(n.nodeValue);return}
+    const parts=n.nodeValue.split(RE),ems=n.nodeValue.match(RE)||[];if(!ems.length)return;const fr=document.createDocumentFragment();
+    parts.forEach((t,i)=>{if(t)fr.appendChild(document.createTextNode(i>0?t.replace(/^\s+/,''):t));const e=ems[i];if(e){const k=key(e);if(DOT[k]){const s=document.createElement('span');s.className='edot '+DOT[k];s.setAttribute('aria-hidden','true');fr.appendChild(s)}else if(M[k]){const s=document.createElement('span');s.innerHTML=svg(M[k]);fr.appendChild(s.firstChild)}}});
+    p.replaceChild(fr,n)});
+   root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){RE.lastIndex=0;if(RE.test(v))e.setAttribute(a,clean(v))}}))};
+  window.plEmoji=pass;let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{pass(document.body)}catch(e){}})};
+  new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true,characterData:true});window.addEventListener('DOMContentLoaded',sched);setTimeout(sched,400)}
  {const t=TABS.setup;if(t&&!t.__md){const f=t[1];t[1]=function(){return modCard()+f.apply(this,arguments)};t.__md=1}
   const u=TABS.start;if(u&&!u.__fc){const f=u[1];u[1]=function(){return farmCard()+f.apply(this,arguments)};u.__fc=1}}
  const nm=k=>k==='plan'?'Plan des jardins':(TABS[k]?TABS[k][0]:k).replace(/^[^\p{L}\p{N}]+/u,'');
@@ -5374,8 +5414,8 @@ window.PL_NAV=[
   var home=PL_NAV.filter(function(g){return !g.one&&g.s.some(function(s){return s[1].indexOf(cur)>=0})})[0];
   st=g('pl_nv');lh=g('pl_nvh');if(home&&home.k!==lh){sv('pl_nvh',home.k);sv('pl_nv',home.k);st=home.k}
   var sel=st==='none'?'':(st||(home?home.k:''));
-  function btn(k){var b=by[k];if(!b){if(!TABS[k])return null;b=mk('button');b.textContent=TABS[k][0];b.setAttribute('onclick',"ui.tab='"+k+"';R()");if(ui.tab===k)b.className='on'}
-   used[k]=1;b.style.display='';return b}
+  function btn(k){var b=by[k];if(!b){if(!TABS[k])return null;b=mk('button');b.innerHTML='<span>'+ic(k)+'</span>'+esc(String(TABS[k][0]).replace(/^[^\p{L}\p{N}]+/u,''));b.setAttribute('onclick',"ui.tab='"+k+"';R()");if(ui.tab===k)b.className='on'}
+   used[k]=1;b.style.display='';if(!b.querySelector('svg')){var lb=b.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim();b.innerHTML='<span>'+ic(k)+'</span>'+esc(lb)}return b}
   var rest=Object.keys(by).filter(function(k){return !PL_NAV.some(function(g){return g.k===k||(g.s&&g.s.some(function(s){return s[1].indexOf(k)>=0}))})});
   PL_NAV.forEach(function(g){
    if(g.one){var b=btn(g.k);if(b){b.classList.add('nv1');f.appendChild(b)}return}
