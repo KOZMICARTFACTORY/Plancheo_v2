@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulot, planification maraîchère</title>
+<meta name="description" content="Mulot est une application web de planification et de gestion pour les maraîchers : plan de culture, rotations, stocks, commandes en ligne, équipe et factures.">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f5f0;--card:#fff;--fg:#17241d;--mut:#4d5c53;--acc:#13795b;--line:#d6ddd5}
+@media (prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1a251e;--fg:#e8efe9;--mut:#a7b5ab;--acc:#4cc29a;--line:#2d3b32}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-left)) 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:56px;height:56px;border-radius:14px}
+h1{font-size:1.7rem;margin:0;line-height:1.2}
+.tag{color:var(--mut);margin:0;letter-spacing:.04em;font-size:.8rem;text-transform:uppercase}
+h2{font-size:1.15rem;margin:30px 0 8px}
+p,li{max-width:66ch}
+ul{padding-left:1.2rem}
+.cta{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;margin:10px 0}
+@media (prefers-color-scheme:dark){.cta{color:#08140e}}
+a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+footer{margin-top:36px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="w">
+<header><img src="icon-192.png" alt="Logo Mulot"><div><p class="tag">Planification maraîchère</p><h1>Mulot</h1></div></header>
+<p>Mulot est une application web pour les maraîchers et les petites fermes. Elle aide à préparer la saison, à suivre les cultures planche par planche et à gérer la vente directe, sans tableur compliqué.</p>
+<p><a class="cta" href="./">Ouvrir Mulot</a></p>
+
+<h2>Ce que fait Mulot</h2>
+<ul>
+<li>Plan de culture par planche, rotations avec alertes de retour de famille, semis, plantations et récoltes.</li>
+<li>Stocks, fournisseurs, clients, devis, bons de commande, bons de livraison et factures.</li>
+<li>Boutique en ligne : tes clients choisissent leurs légumes et envoient leur commande, tu la valides.</li>
+<li>Espace équipe : tâches du jour, récoltes et heures saisies depuis le téléphone.</li>
+<li>Prix de revient, ventes par saison, indicateurs et alertes.</li>
+<li>Fonctionne sur téléphone, tablette et ordinateur, et s'installe comme une application.</li>
+</ul>
+
+<h2>Se connecter</h2>
+<p>On peut utiliser Mulot sans compte : les données restent alors dans le navigateur. Un compte (adresse e-mail et mot de passe, ou connexion avec Google) permet de les sauvegarder en ligne et de les retrouver sur plusieurs appareils.</p>
+
+<div class="card">
+<b>Tes données t'appartiennent.</b> Tu peux les exporter à tout moment. Les règles de protection des données sont détaillées dans la <a href="confidentialite.html">politique de confidentialité</a>.
+</div>
+
+<footer>
+<p>Contact : <a href="mailto:contact@mulot-app.fr">contact@mulot-app.fr</a> · <a href="confidentialite.html">Politique de confidentialité</a></p>
+</footer>
+</div>
+</body>
+</html>
