@@ -7,6 +7,16 @@
 <meta name="description" content="Mulot planifie tes cultures planche par planche, prévoit le gel et les récoltes, et t'aide à vendre : boutique en ligne, caisse de marché, factures. 30 jours d'essai, sans carte.">
 <meta property="og:title" content="Mulot, planification maraîchère">
 <meta property="og:description" content="Planning, relief, gelées, récoltes à venir, boutique, caisse, factures. Pour les maraîchers et les petites fermes.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Mulot">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://app.mulot-app.fr/mulot-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mulot : le calendrier des planches avec les cultures semaine par semaine">
+<meta name="twitter:image" content="https://app.mulot-app.fr/mulot-partage.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mulot","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, Android","inLanguage":"fr","description":"Logiciel de planification maraîchère : plan des planches, calendrier de semis et de récolte, gelées, commandes, caisse de marché et factures.","offers":[{"@type":"Offer","name":"Semis","price":"7","priceCurrency":"EUR","description":"par mois, hors taxes"},{"@type":"Offer","name":"Jardin","price":"15","priceCurrency":"EUR","description":"par mois, hors taxes"},{"@type":"Offer","name":"Ferme","price":"29","priceCurrency":"EUR","description":"par mois, hors taxes"}]}</script>
 <meta name="theme-color" content="#f3f8f1">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -121,7 +131,7 @@ section{padding:120px 0}
 .ticket{margin-top:14px;background:#fff;border:1px dashed #b7cbbd;border-radius:18px;padding:16px 18px;font-size:14px}
 .ticket .l{display:flex;justify-content:space-between;padding:5px 0}.ticket .l span:first-child{color:var(--ink2)}
 .ticket .t{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:750;font-size:17px}
-.vend{display:flex;gap:8px;margin-bottom:10px}.vend span{border-radius:999px;padding:4px 12px;font-size:13px;background:var(--mint);color:var(--g1);font-weight:600}.vend span.on{background:var(--g2);color:#fff}
+.ticket .cap{font-size:12px;font-weight:700;color:var(--g2);margin-bottom:8px}.vend{display:flex;gap:8px;margin-bottom:10px}.vend span{border-radius:999px;padding:4px 12px;font-size:13px;background:var(--mint);color:var(--g1);font-weight:600}.vend span.on{background:var(--g2);color:#fff}
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
 @media(max-width:900px){.tiles{grid-template-columns:1fr 1fr}}@media(max-width:560px){.tiles{grid-template-columns:1fr}}
@@ -187,6 +197,112 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 .js .rv.in .ticks li{opacity:1;transform:none}
 .js .rv .bars i{transform:scaleY(0);transform-origin:50% 100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.3s + var(--i,0)*70ms)}
 .js .rv.in .bars i{transform:none}
+
+/* histoire en couches : l'appli se décompose au défilement */
+.xs{position:relative;height:420vh;background:radial-gradient(900px 560px at 75% 20%,#16402f 0,rgba(22,64,47,0) 70%),var(--night);color:#e8f3ec}
+.xs .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:24px;max-width:1120px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+.xs .say{position:relative;min-height:280px}
+.xs .say>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(18px);transition:opacity .45s,transform .45s;pointer-events:none}
+.xs .say>div.on{opacity:1;transform:none;pointer-events:auto}
+.xs .eyebrow{color:#6fe0b4}
+.xs h2{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+.xs p.t{font-size:clamp(17px,2vw,21px);line-height:1.4;color:#a9c4b6;margin-top:16px;max-width:24em}
+.xs .dots{position:absolute;left:0;bottom:-6px;display:flex;gap:8px}
+.xs .dots i{width:26px;height:4px;border-radius:2px;background:#2d4a3c;transition:background .3s,width .3s}
+.xs .dots i.on{background:#6fe0b4;width:44px}
+.xs .scene{perspective:1500px;height:min(620px,78vh);display:grid;place-items:center}
+.xs .stack{position:relative;width:250px;height:330px;transform-style:preserve-3d;transform:rotateX(calc(var(--e,0)*58deg)) rotateZ(calc(var(--e,0)*-32deg)) scale(calc(1 - var(--e,0)*.12));will-change:transform}
+.xs .ly{position:absolute;inset:0;border-radius:26px;padding:16px;background:#f4f8f2;color:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 30px 60px -28px rgba(0,0,0,.7);transform:translateZ(calc((var(--i) - 1.5) * (var(--e,0) * 105px + 2px)));transition:opacity .4s,filter .4s,box-shadow .4s;font-size:12px}
+.xs .ly h4{font-size:12px;letter-spacing:.01em;color:var(--g2);font-weight:700;margin-bottom:10px}
+.xs .ly.dim{opacity:.28;filter:saturate(.6)}
+.xs .ly.hot{box-shadow:0 0 0 2px #6fe0b4,0 0 60px -6px rgba(111,224,180,.55)}
+.xs .gantt i{display:block;height:11px;border-radius:6px;margin:9px 0;background:var(--g3)}
+.xs .gantt i:nth-child(3n+2){background:var(--carrot)}.xs .gantt i:nth-child(3n){background:#9ad6b5}
+.xs .gantt i:nth-child(1){width:70%}.xs .gantt i:nth-child(2){width:54%;margin-left:18%}.xs .gantt i:nth-child(3){width:62%;margin-left:6%}.xs .gantt i:nth-child(4){width:40%;margin-left:44%}.xs .gantt i:nth-child(5){width:76%}.xs .gantt i:nth-child(6){width:48%;margin-left:30%}.xs .gantt i:nth-child(7){width:58%;margin-left:12%}.xs .gantt i:nth-child(8){width:34%;margin-left:56%}
+.xs .rl{width:100%;height:calc(100% - 28px)}
+.xs .wx{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.xs .wx span{background:#e3f1e6;border-radius:12px;padding:10px 0;font-size:11px;color:var(--mut)}.xs .wx b{display:block;font-size:17px;color:var(--ink)}.xs .wx .fr{background:#dbe8fb}.xs .wx .fr b{color:#2f6fe0}
+.xs .al{margin-top:12px;padding:11px 12px;border-radius:14px;background:#e8f0fd;color:#1f4fae;font-weight:600;line-height:1.3}
+.xs .tk .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #cfe0d2}.xs .tk .r:last-child{border:0;font-weight:700;font-size:14px;color:var(--g1)}
+@media(max-width:900px){.xs{height:380vh}.xs .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;padding-top:72px;gap:0}.xs .say{min-height:210px}.xs .scene{height:auto;min-height:0}.xs .stack{width:200px;height:270px;margin-top:40px}.xs .ly{font-size:10.5px;padding:12px}.xs .ly{transform:translateZ(calc((var(--i) - 1.5) * (var(--e,0) * 78px + 2px)))}.xs .dots{bottom:-22px}}
+@media(prefers-reduced-motion:reduce){.xs{height:auto;padding:96px 0}.xs .pin{position:static;height:auto;display:block;overflow:visible}.xs .say{min-height:0;display:grid;gap:34px}.xs .say>div{position:static;opacity:1;transform:none}.xs .say>div:first-child{display:none}.xs .scene{display:none}.xs .dots{display:none}.xs .pin{padding:0 24px}}
+html:not(.js) .xs{height:auto;padding:96px 0}html:not(.js) .xs .pin{position:static;height:auto;display:block}html:not(.js) .xs .say{min-height:0;display:grid;gap:34px}html:not(.js) .xs .say>div{position:static;opacity:1;transform:none}html:not(.js) .xs .say>div:first-child,html:not(.js) .xs .scene,html:not(.js) .xs .dots{display:none}
+
+/* démo animée : parcelle, froid, semis décalé */
+.dm{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:center}
+@media(max-width:900px){.dm{grid-template-columns:1fr;gap:34px}}
+.dm ol{list-style:none;padding:0;margin-top:28px;display:grid;gap:10px}
+.dm li{padding:14px 18px;border-radius:18px;color:var(--mut);background:transparent;box-shadow:0 0 0 1px var(--line);font-size:17px;line-height:1.35;transition:color .3s}
+.dm li b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
+.dm .card2{background:#fff;border-radius:30px;padding:22px;box-shadow:0 0 0 1px rgba(20,88,61,.07),0 40px 80px -40px rgba(16,35,26,.35)}
+.dm svg{display:block;width:100%;height:auto}
+.dm .tl{margin-top:14px;font-size:13px;color:var(--mut)}
+.dm .trk{position:relative;height:30px;margin-top:8px;border-radius:15px;background:var(--mint);overflow:hidden}
+.dm .tb{position:absolute;top:4px;bottom:4px;left:22%;width:34%;border-radius:11px;background:var(--g3);color:#fff;font-weight:650;font-size:12px;display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.dm .dt{position:relative;display:inline-block;min-width:11ch}.dm .dt span{position:absolute;left:0;top:0}.dm .dt .d1{position:static}
+.dm .badge{fill:#e8f0fd}.dm .badge+text{fill:#1f4fae;font-weight:700;font-size:13px}
+.js .dm .pl{stroke-dasharray:1;stroke-dashoffset:1}.js .dm .bd{opacity:0}.js .dm .cz{opacity:0}.js .dm .bg2{opacity:0}
+.js .dm.play .pl{animation:dmp 12s linear infinite}.js .dm.play .bd{animation:dmb 12s linear infinite;animation-delay:calc(var(--k)*.12s)}
+.js .dm.play .cz{animation:dmc 12s linear infinite}.js .dm.play .bg2{animation:dmg 12s linear infinite}
+.js .dm.play .tb{animation:dmt 12s ease-in-out infinite}.js .dm.play .d1{animation:dmd1 12s linear infinite}.js .dm.play .d2{animation:dmd2 12s linear infinite}
+.js .dm.play li:nth-child(1){animation:dml1 12s linear infinite}.js .dm.play li:nth-child(2){animation:dml2 12s linear infinite}.js .dm.play li:nth-child(3){animation:dml3 12s linear infinite}
+@keyframes dmp{0%{stroke-dashoffset:1;fill-opacity:0}22%{stroke-dashoffset:0;fill-opacity:0}28%,93%{stroke-dashoffset:0;fill-opacity:1}100%{stroke-dashoffset:0;fill-opacity:0}}
+@keyframes dmb{0%,24%{opacity:0}30%,93%{opacity:1}100%{opacity:0}}
+@keyframes dmc{0%,38%{opacity:0}44%{opacity:.6}50%{opacity:.3}56%{opacity:.6}62%,93%{opacity:.5}100%{opacity:0}}
+@keyframes dmg{0%,42%{opacity:0;transform:translateY(8px)}48%,93%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dmt{0%,62%{left:22%}78%,93%{left:40%}100%{left:22%}}
+@keyframes dmd1{0%,72%{opacity:1}76%,95%{opacity:0}100%{opacity:1}}
+@keyframes dmd2{0%,72%{opacity:0}76%,95%{opacity:1}100%{opacity:0}}
+@keyframes dml1{0%,2%{color:var(--mut)}4%,32%{color:var(--ink);box-shadow:0 0 0 2px var(--g3)}38%,100%{color:var(--mut)}}
+@keyframes dml2{0%,36%{color:var(--mut)}40%,62%{color:var(--ink);box-shadow:0 0 0 2px #2f6fe0}66%,100%{color:var(--mut)}}
+@keyframes dml3{0%,62%{color:var(--mut)}66%,94%{color:var(--ink);box-shadow:0 0 0 2px var(--carrot)}98%,100%{color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){.js .dm .pl{stroke-dashoffset:0}.js .dm .bd,.js .dm .cz,.js .dm .bg2{opacity:1}.dm .tb{left:40%}.dm .d1{opacity:0}.dm .d2{opacity:1}}
+
+/* petites animations dans les tuiles « Et aussi » */
+.tile:has(.mini){display:flex;flex-direction:column}.tile:has(.mini) p{margin-bottom:16px}.mini{margin-top:auto;flex:none;width:100%;height:56px;border-radius:14px;background:var(--mint);position:relative;overflow:hidden;font-size:12px;color:var(--ink2);font-weight:600}
+.mini *{box-sizing:border-box}
+.m1 .sl{position:absolute;left:14px;right:100px;top:27px;height:4px;border-radius:2px;background:#bcd9c6}.m1 .kn{position:absolute;top:-6px;left:0;width:16px;height:16px;border-radius:50%;background:var(--g2)}
+.m1 .cp1{position:absolute;left:14px;top:8px;font-size:11px;font-weight:600;color:var(--mut)}.m1 .sl{top:36px!important}.m3 .cp2{position:absolute;right:14px;top:12px;font-size:11px;line-height:1.3;text-align:right;color:var(--mut)}.m5 .cp3{position:absolute;right:14px;top:12px;font-size:11px;line-height:1.3;text-align:right;color:var(--mut)}.m1 .v{position:absolute;right:12px;top:18px;width:78px;text-align:right}.m1 .v span{position:absolute;right:0;top:0;white-space:nowrap}.m1 .v .b{opacity:0}
+.m2 i{position:absolute;left:14px;height:6px;border-radius:3px;background:#7fbf9e;width:0}.m2 i:nth-child(1){top:12px}.m2 i:nth-child(2){top:26px}.m2 i:nth-child(3){top:40px}
+.m3 i{position:absolute;bottom:0;width:22px;border-radius:6px 6px 0 0;transform-origin:bottom;transform:scaleY(.15)}.m3 i:nth-child(1){left:22px;height:36px;background:#6fbf8e}.m3 i:nth-child(2){left:56px;height:46px;background:var(--g3)}.m3 i:nth-child(3){left:90px;height:30px;background:#9ad6b5}.m3 i:nth-child(4){left:124px;height:40px;background:var(--g2)}
+.m4 div{position:absolute;left:14px;display:flex;align-items:center;gap:8px}.m4 div:nth-child(1){top:6px}.m4 div:nth-child(2){top:21px}.m4 div:nth-child(3){top:36px}
+.m4 b{width:10px;height:10px;border-radius:3px;border:2px solid var(--g2);position:relative;display:block}.m4 b::after{content:"";position:absolute;left:1px;top:-3px;width:4px;height:8px;border:solid var(--g2);border-width:0 2px 2px 0;transform:rotate(40deg) scale(0)}
+.m5 i{position:absolute;top:13px;width:30px;height:30px;border-radius:9px;background:#c5dccb}.m5 i:nth-child(1){left:22px}.m5 i:nth-child(2){left:62px}.m5 i:nth-child(3){left:102px}.m5 i:nth-child(4){left:142px;background:var(--g2);transform:scale(0)}
+.m6 .bx{position:absolute;left:18px;top:13px;width:32px;height:30px;border-radius:8px;background:#9ad6b5}.m6 .fl2{position:absolute;left:30px;top:16px;padding:5px 9px;border-radius:7px;background:#fff;color:var(--g1);font-size:11px}
+.js .tile.in .m1 .kn{animation:m1k 6s ease-in-out infinite}.js .tile.in .m1 .a{animation:m1a 6s linear infinite}.js .tile.in .m1 .b{animation:m1b 6s linear infinite}
+.js .tile.in .m2 i{animation:m2 6s steps(14,end) infinite}.js .tile.in .m2 i:nth-child(2){animation-delay:.5s}.js .tile.in .m2 i:nth-child(3){animation-delay:1s}
+.js .tile.in .m3 i{animation:m3 4.5s ease-out infinite}.js .tile.in .m3 i:nth-child(2){animation-delay:.15s}.js .tile.in .m3 i:nth-child(3){animation-delay:.3s}.js .tile.in .m3 i:nth-child(4){animation-delay:.45s}
+.js .tile.in .m4 div:nth-child(1) b::after{animation:m4 5s infinite}.js .tile.in .m4 div:nth-child(2) b::after{animation:m4 5s infinite;animation-delay:.9s}.js .tile.in .m4 div:nth-child(3) b::after{animation:m4 5s infinite;animation-delay:1.8s}
+.js .tile.in .m5 i:nth-child(4){animation:m5 4.5s cubic-bezier(.3,1.6,.5,1) infinite}
+.js .tile.in .m6 .fl2{animation:m6 4s ease-in-out infinite}
+@keyframes m1k{0%,12%{left:0}55%,88%{left:calc(100% - 16px)}100%{left:0}}
+@keyframes m1a{0%,40%{opacity:1}48%,90%{opacity:0}98%,100%{opacity:1}}
+@keyframes m1b{0%,40%{opacity:0}48%,90%{opacity:1}98%,100%{opacity:0}}
+@keyframes m2{0%{width:0}35%,85%{width:66%}100%{width:0}}
+@keyframes m3{0%{transform:scaleY(.15)}40%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+@keyframes m4{0%,10%{transform:rotate(40deg) scale(0)}20%,85%{transform:rotate(40deg) scale(1)}100%{transform:rotate(40deg) scale(0)}}
+@keyframes m5{0%,15%{transform:scale(0)}35%,85%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes m6{0%,15%{transform:translateX(0);opacity:0}30%{opacity:1}70%,100%{transform:translateX(150px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.js .tile .mini *{animation:none!important}.m2 i{width:66%}.m3 i{transform:none}.m4 b::after{transform:rotate(40deg) scale(1)}.m5 i:nth-child(4){transform:none}.m1 .a{opacity:0}.m1 .b{opacity:1}.m1 .kn{left:calc(100% - 16px)}}
+
+/* boutique et caisse : une commande arrive, le ticket se remplit */
+.panel{position:relative}
+.nt{position:absolute;left:50%;top:-18px;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:10px;background:#10231a;color:#fff;border-radius:16px;padding:11px 16px;font-size:13.5px;font-weight:600;box-shadow:0 18px 40px -16px rgba(16,35,26,.6);white-space:nowrap;opacity:0;pointer-events:none}
+.nt i{width:9px;height:9px;border-radius:50%;background:#6fe0b4}
+.js .panel.in .nt{animation:nt 9s ease-in-out infinite}
+.js .panel.in .ticket .l{animation:tl 9s linear infinite backwards}.js .panel.in .ticket .l:nth-of-type(3){animation-delay:.5s}.js .panel.in .ticket .l:nth-of-type(4){animation-delay:1s}.js .panel.in .ticket .l:nth-of-type(5){animation-delay:1.5s}
+.js .panel.in .ticket .t{animation:tt 9s linear infinite}
+@keyframes nt{0%,6%{opacity:0;transform:translateY(-14px)}12%,34%{opacity:1;transform:none}40%,100%{opacity:0;transform:translateY(-14px)}}
+@keyframes tl{0%,38%{opacity:0;transform:translateX(-10px)}44%,90%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes tt{0%,52%{opacity:0}58%,90%{opacity:1}98%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.nt{display:none}.js .panel .ticket .l,.js .panel .ticket .t{animation:none!important;opacity:1}}
+
+/* captures réelles de l'appli */
+.cap2{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:48px}
+@media(max-width:900px){.cap2{grid-template-columns:1fr}}
+.cap2 figure{margin:0;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(20,88,61,.07),0 36px 70px -40px rgba(16,35,26,.4);overflow:hidden;min-width:0}
+.cap2 .bar2{display:flex;gap:6px;padding:12px 16px;background:#eef4ee}.cap2 .bar2 i{width:10px;height:10px;border-radius:50%;background:#c9d8cd}
+.cap2 img{display:block;width:100%;height:auto}
+.cap2 figcaption{padding:16px 20px 20px;color:var(--ink2);font-size:16px;line-height:1.4}.cap2 figcaption b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv .h2{filter:none}.js .rv .bar,.js .rv .pt i,.js .rv .bars i{transform:none;transition:none}.js .rv svg path[stroke="#6fe0b4"],.js .rv .panel svg polyline,.js .rv.panel svg polyline{stroke-dashoffset:0;transition:none}.js .rv.panel svg circle{opacity:1;transition:none}.js .rv .risk span,.js .rv .ticks li{opacity:1;transform:none;transition:none}.js .rv{opacity:1;transform:none;transition:none}.fl{animation:none!important}}
 </style>
 </head>
@@ -194,7 +310,7 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="lg" viewBox="195 285 630 440"><path d="M547 428L537 435L536 448L542 455L553 457L562 451L564 439L562 434L556 429ZM205 576L206 584L213 589L289 590L290 610L288 613L233 614L227 619L227 627L230 631L235 633L287 633L290 636L290 655L287 658L255 658L251 660L248 665L249 673L254 677L290 678L297 695L306 707L316 715L336 723L359 723L378 715L393 701L405 677L443 677L468 673L492 666L548 641L586 633L615 633L617 635L617 656L615 658L578 659L555 664L542 669L538 673L538 683L547 688L582 678L616 677L619 680L626 698L633 707L643 715L662 723L686 723L703 716L720 701L730 679L733 677L810 677L816 670L815 663L809 658L734 658L731 655L731 636L734 633L787 633L794 628L795 621L789 614L735 614L731 611L731 592L733 589L765 589L772 584L773 577L769 571L764 569L733 569L731 566L731 373L729 361L718 335L698 313L679 302L658 296L634 296L610 303L595 312L583 323L572 338L559 371L516 364L484 366L461 371L452 344L441 327L423 310L400 299L387 296L364 296L347 300L330 308L318 317L305 332L297 346L291 365L290 566L288 569L210 570ZM641 679L643 677L705 677L707 681L704 687L691 699L679 703L669 703L653 696L645 688ZM314 679L316 677L378 677L380 682L364 699L352 703L341 703L328 698L317 687ZM638 636L640 633L708 633L711 638L711 654L708 658L641 658L638 655ZM310 637L313 633L380 633L383 636L383 654L380 658L313 658L310 654ZM638 592L640 589L708 589L711 593L711 609L707 614L642 614L638 610ZM617 591L617 611L614 614L580 614L556 618L527 628L487 647L460 655L435 658L406 658L404 656L404 635L406 633L435 633L467 628L493 619L533 600L571 590L615 589ZM404 611L404 591L406 589L446 590L469 595L481 601L470 607L451 612L407 614ZM310 592L313 589L381 589L383 592L383 610L379 614L314 614L310 609ZM404 464L407 460L413 459L422 468L482 544L496 552L513 554L524 552L537 545L547 535L603 463L608 459L612 459L617 464L617 567L615 569L574 570L551 574L525 582L508 590L488 581L462 573L431 569L406 569L404 567ZM317 353L324 342L336 330L347 323L366 317L384 317L403 323L414 330L426 342L437 364L440 391L447 397L494 386L527 386L574 397L581 390L582 372L588 353L595 342L611 327L625 320L637 317L655 317L674 323L685 330L701 348L709 368L710 391L706 406L696 423L681 437L664 445L659 451L659 458L667 465L673 464L687 458L708 441L710 443L710 568L639 568L637 457L627 443L620 439L609 437L600 439L592 444L529 524L522 530L513 533L503 532L491 523L428 443L417 438L399 440L389 448L383 461L382 568L312 569L310 566L310 444L314 442L329 455L350 465L357 464L362 458L361 449L336 434L322 419L314 404L311 392L311 372Z" fill="currentColor" fill-rule="evenodd"/><path d="M659 365L648 365L637 368L624 375L616 383L608 401L608 419L619 419L633 415L643 409L651 401L659 384Z" fill="#21B281"/></symbol></defs></svg>
 <nav aria-label="Navigation principale"><div class="w">
 <a class="brand" href="#top" aria-label="Mulot, haut de page"><svg viewBox="0 0 630 440" aria-hidden="true"><use href="#lg"/></svg>mulot</a>
-<div class="links"><a href="#planifier">Planifier</a><a href="#terrain">Terrain</a><a href="#anticiper">Anticiper</a><a href="#vendre">Vendre</a><a href="#formules">Formules</a><a href="#questions">Questions</a></div>
+<div class="links"><a href="#planifier">Planifier</a><a href="#terrain">Terrain</a><a href="#anticiper">Anticiper</a><a href="#vendre">Vendre</a><a href="#pourquoi">Pourquoi</a><a href="#formules">Formules</a><a href="#questions">Questions</a></div>
 <a class="login" href="./">Se connecter</a><a class="btn pri" href="./">Essayer</a>
 </div></nav>
 <main id="top">
@@ -202,15 +318,16 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 <h1>La saison,<br><span>planche par planche.</span></h1>
 <p class="lead">Mulot planifie tes cultures, prévoit le gel et les récoltes, puis t'aide à vendre. Sur ton téléphone, dans le champ comme au bureau.</p>
 <div class="cta"><a class="btn pri" href="./">Essayer gratuitement</a><a class="btn sec" href="#planifier">Découvrir Mulot</a></div>
-<p class="note">30 jours d'essai, sans carte bancaire.</p>
+<p class="note">30 jours d'essai, sans carte bancaire. <a href="./?demo=1" style="color:var(--g2);font-weight:600">Ou explore la démo, sans compte.</a></p>
+<p class="note" style="max-width:40em;margin:14px auto 0">Mulot est un logiciel de planification maraîchère : plan des planches, calendrier de semis et de récolte, gelées, commandes, caisse de marché et factures, au même endroit.</p>
 <div class="stage">
 <div class="fl a"><span class="dot" style="background:#2f6fe0"></span><b>Gel possible cette nuit</b><small>1 °C prévu sous le tunnel. Pose le voile.</small></div>
 <div class="fl b"><span class="dot" style="background:var(--g3)"></span><b>Épinard prêt vers le 3 janvier</b><small>Recalculé avec la météo réelle.</small></div>
-<div class="fl c"><span class="dot" style="background:var(--carrot)"></span><b>Nouvelle commande</b><small>Épicerie Le Panier Malouin, 6 kg de carotte.</small></div>
+<div class="fl c"><span class="dot" style="background:var(--carrot)"></span><b>Nouvelle commande</b><small>Épicerie Le Panier Amiénois, 6 kg de carotte.</small></div>
 <div class="phone" role="img" aria-label="Écran Aujourd'hui de l'application Mulot">
 <div class="screen"><div class="notch"></div>
 <div class="sh"><svg viewBox="0 0 630 440" aria-hidden="true"><use href="#lg"/></svg>Aujourd'hui</div>
-<div class="gc"><div style="font-size:11px;color:var(--mut)">Dimanche 20 décembre</div><div class="big">Saint-Malo, 7 °C</div>
+<div class="gc"><div style="font-size:11px;color:var(--mut)">Dimanche 20 décembre</div><div class="big">Amiens, 7 °C</div>
 <div class="days"><span>lun<b>8°</b></span><span>mar<b>6°</b></span><span>mer<b>3°</b></span><span>jeu<b>1°</b></span><span>ven<b>5°</b></span></div></div>
 <div class="alert"><i></i><span><b>Gel cette nuit.</b> Tunnel, planche T-02 : épinard à protéger.</span></div>
 <div class="gc" style="margin-top:9px"><h4>À faire</h4>
@@ -222,6 +339,22 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 </div></div>
 </div></div></header>
 
+<section class="xs" id="couches" aria-label="Les quatre couches de Mulot"><div class="pin">
+<div class="say" aria-live="polite">
+<div class="on"><p class="eyebrow">Tout est relié</p><h2>Une appli.<br>Quatre couches qui se parlent.</h2><p class="t">Fais défiler pour voir ce qui se passe derrière l'écran.</p></div>
+<div><p class="eyebrow">Le plan</p><h2>Chaque planche, chaque semis.</h2><p class="t">Une ligne de temps pour toute l'année : ce qui est semé, planté, récolté, planche par planche.</p></div>
+<div><p class="eyebrow">Le terrain</p><h2>Ta parcelle, en relief.</h2><p class="t">Pentes, poches de froid, zones qui retiennent l'eau. Le plan en tient compte.</p></div>
+<div><p class="eyebrow">La météo</p><h2>Le gel avant qu'il arrive.</h2><p class="t">Les prévisions de ta commune corrigées pour chaque parcelle. Les dates de récolte se recalculent seules.</p></div>
+<div><p class="eyebrow">Les ventes</p><h2>De la planche à la facture.</h2><p class="t">Ce que tu récoltes alimente les commandes, les paniers, la caisse de marché et les factures.</p></div>
+<div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="scene" aria-hidden="true"><div class="stack">
+<div class="ly" style="--i:0"><h4>Ventes</h4><div class="tk"><div class="r"><span>Carotte, 6 kg</span><span>15,00 €</span></div><div class="r"><span>Poireau, 8 kg</span><span>28,00 €</span></div><div class="r"><span>Panier x 12</span><span>108,00 €</span></div><div class="r"><span>Total</span><span>151,00 €</span></div></div></div>
+<div class="ly" style="--i:1"><h4>Météo</h4><div class="wx"><span>lun<b>8°</b></span><span>mar<b>6°</b></span><span>mer<b>3°</b></span><span class="fr">jeu<b>-1°</b></span><span>ven<b>5°</b></span></div><div class="al">Gel jeudi, planche T-02. Pose le voile.</div></div>
+<div class="ly" style="--i:2"><h4>Terrain</h4><svg class="rl" viewBox="0 0 220 280" aria-hidden="true"><g fill="none" stroke="#1f7a55" stroke-width="1.4"><ellipse cx="110" cy="140" rx="96" ry="120" opacity=".35"/><ellipse cx="110" cy="140" rx="76" ry="96" opacity=".5"/><ellipse cx="110" cy="140" rx="56" ry="72" opacity=".7"/><ellipse cx="110" cy="140" rx="36" ry="48"/></g><ellipse cx="150" cy="210" rx="34" ry="24" fill="#2f6fe0" opacity=".28"/><text x="150" y="214" font-size="11" text-anchor="middle" fill="#1f4fae" font-weight="700">froid</text></svg></div>
+<div class="ly" style="--i:3"><h4>Plan</h4><div class="gantt"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div></div>
+</div></section>
 <section id="planifier"><div class="w split">
 <div class="tx rv"><p class="eyebrow">Planifier</p><h2 class="h2">Toute l'année, sur une seule page.</h2>
 <p class="lead">Chaque planche, chaque série, du semis à la récolte. Mulot calcule les dates et surveille les rotations pour toi.</p>
@@ -264,15 +397,25 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 <div class="pg"><div><b>Poireau</b><span>vers le 28 janv.</span></div><div class="pt"><i style="width:34%"></i></div></div></div>
 </div></div></section>
 
+<section id="demo"><div class="w"><div class="dm rv">
+<div><p class="eyebrow">En action</p><h2 class="h2">Du dessin de la parcelle à la bonne date de plantation.</h2>
+<ol><li><b>Tu dessines ta parcelle.</b>Mulot calcule la surface et range tes planches.</li><li><b>Mulot repère le froid.</b>Une poche de froid se forme en bas de pente : −2 °C cette nuit.</li><li><b>Tu décales la plantation.</b>La tomate recule de deux semaines, et Mulot recalcule ses dates de récolte.</li></ol></div>
+<div class="card2" role="img" aria-label="Animation : une parcelle est dessinée, une poche de froid apparaît, la plantation de la tomate est décalée de deux semaines.">
+<svg viewBox="0 0 440 300" aria-hidden="true"><defs><clipPath id="dmc"><polygon points="40,60 330,36 400,236 70,268"/></clipPath></defs>
+<polygon class="pl" pathLength="1" points="40,60 330,36 400,236 70,268" fill="#e3f1e6" stroke="#14583d" stroke-width="3" stroke-linejoin="round"/>
+<g clip-path="url(#dmc)"><rect class="bd" style="--k:0" x="30" y="58" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><rect class="bd" style="--k:1" x="30" y="86" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><rect class="bd" style="--k:2" x="30" y="114" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><rect class="bd" style="--k:3" x="30" y="142" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><rect class="bd" style="--k:4" x="30" y="170" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><rect class="bd" style="--k:5" x="30" y="198" width="380" height="18" rx="9" fill="#21b281" opacity="0"/><ellipse class="cz" cx="318" cy="216" rx="84" ry="48" fill="#2f6fe0" opacity="0"/></g>
+<g class="bg2" opacity="0"><rect class="badge" x="262" y="256" width="150" height="30" rx="15"/><text x="337" y="276" text-anchor="middle">−2 °C cette nuit</text></g></svg>
+<div class="tl">Plantation de la tomate, planche T-02<div class="trk"><div class="tb"><span class="dt"><span class="d1">15 avril</span><span class="d2" style="opacity:0">29 avril</span></span></div></div></div>
+</div></div></div></section>
 <section id="vendre" style="background:linear-gradient(180deg,var(--bg),#eaf3e8 40%,var(--bg))"><div class="w split">
 <div class="tx rv"><p class="eyebrow">Vendre</p><h2 class="h2">De la planche au panier du client.</h2>
 <p class="lead">Une boutique en ligne qui se remplit toute seule avec ce qui est prêt, et une caisse pensée pour le marché.</p>
 <ul class="ticks"><li>Boutique en ligne : tes clients commandent avec un simple lien.</li><li>Précommande des légumes presque prêts, avec la date de récolte.</li><li>Caisse de marché : au kilo, à la pièce, à la botte, avec un vendeur par personne.</li><li>Repères de prix pour te situer avant de fixer les tiens.</li></ul></div>
-<div class="panel rv"><h4>Ma boutique <span class="tag" style="background:var(--mint);color:var(--g1);margin-left:8px">exemple</span></h4>
+<div class="panel rv"><div class="nt" aria-hidden="true"><i></i>Nouvelle commande : Épicerie Le Panier Amiénois</div><h4>Ma boutique <span class="tag" style="background:var(--mint);color:var(--g1);margin-left:8px">exemple</span></h4>
 <div class="shop">
 <div class="pr"><div class="im" style="background:#fdebd9">🥕</div><b>Carotte nantaise</b><small>Disponible, 18 kg</small><span class="pc">2,80 € <span style="font-size:12px;font-weight:500;color:var(--mut)">/ kg</span></span></div>
 <div class="pr"><div class="im" style="background:#e6f4ea">🌱</div><b>Radis</b><small><span class="tag" style="background:#fff3e6;color:#8a4310">Précommande</span> récolte vers le 12 janvier</small><span class="pc">4,00 € <span style="font-size:12px;font-weight:500;color:var(--mut)">/ kg</span></span></div></div>
-<div class="ticket"><div class="vend"><span class="on">Jules</span><span>Marie</span></div>
+<div class="ticket"><div class="cap">Caisse de marché</div><div class="vend"><span class="on">Léa</span><span>Marie</span></div>
 <div class="l"><span>Carotte 0,742 kg × 2,80 €</span><span>2,08 €</span></div><div class="l"><span>Radis 4 bottes × 1,50 €</span><span>6,00 €</span></div><div class="l"><span>Courgette 2 pièces × 1,20 €</span><span>2,40 €</span></div>
 <div class="t"><span>Total</span><span data-count="10.48">10,48 €</span></div></div></div>
 </div></section>
@@ -291,13 +434,33 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 <section style="padding-top:20px"><div class="w">
 <div class="rv" style="text-align:center;max-width:720px;margin:0 auto"><p class="eyebrow">Et aussi</p><h2 class="h2">Les détails qui font gagner du temps.</h2></div>
 <div class="tiles">
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4M12 17h.01"/></svg></i><h3>Et si ?</h3><p>Décale un semis ou change une culture, vois l'effet sur tes récoltes avant de décider.</p></div>
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></i><h3>Journal de ferme</h3><p>Un texte écrit pour toi avec ce que tu as saisi : jour, semaine, mois ou année.</p></div>
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6M17 8V6"/></svg></i><h3>Sol vivant</h3><p>Couverts, compost, rotations : suis la santé de chaque planche.</p></div>
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9m0 0c0-4 2.5-6 7-6 0 4-2.5 6-7 6zm0 3c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></i><h3>Liste de récolte</h3><p>Tes commandes du jour, groupées par jardin, avec des cases à cocher.</p></div>
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></i><h3>Sur ton téléphone</h3><p>S'installe sur l'écran d'accueil comme une application, sans passer par un magasin.</p></div>
-<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><h3>Tes données, à toi</h3><p>Exporte tout quand tu veux. Pas de piège, pas de verrou.</p></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4M12 17h.01"/></svg></i><h3>Et si ?</h3><p>Décale un semis ou change une culture, vois l'effet sur tes récoltes avant de décider.</p><div class="mini m1" aria-hidden="true"><div class="sl"><span class="kn"></span></div><div class="v"><span class="a">4 758 €</span><span class="b">10 358 €</span></div><span class="cp1">+ 200 m² tomate</span></div></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></i><h3>Journal de ferme</h3><p>Un texte écrit pour toi avec ce que tu as saisi : jour, semaine, mois ou année.</p><div class="mini m2" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6M17 8V6"/></svg></i><h3>Sol vivant</h3><p>Couverts, compost, rotations : suis la santé de chaque planche.</p><div class="mini m3" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="cp2">Santé<br>du sol</span></div></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9m0 0c0-4 2.5-6 7-6 0 4-2.5 6-7 6zm0 3c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></i><h3>Liste de récolte</h3><p>Tes commandes du jour, groupées par jardin, avec des cases à cocher.</p><div class="mini m4" aria-hidden="true"><div><b></b>Carotte</div><div><b></b>Poireau</div><div><b></b>Radis</div></div></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></i><h3>Sur ton téléphone</h3><p>S'installe sur l'écran d'accueil comme une application, sans passer par un magasin.</p><div class="mini m5" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="cp3">Mulot<br>ajouté</span></div></div>
+<div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><h3>Tes données, à toi</h3><p>Exporte tout quand tu veux. Pas de piège, pas de verrou.</p><div class="mini m6" aria-hidden="true"><span class="bx"></span><span class="fl2">.xlsx</span></div></div>
 </div></div></section>
+
+<section id="captures"><div class="w">
+<div class="rv" style="text-align:center;max-width:760px;margin:0 auto"><p class="eyebrow">Dans l'appli</p><h2 class="h2">Voilà à quoi ça ressemble.</h2><p class="lead" style="margin-left:auto;margin-right:auto">Ces écrans viennent de la démonstration de Mulot, avec une ferme fictive.</p></div>
+<div class="cap2">
+<figure class="rv"><div class="bar2" aria-hidden="true"><i></i><i></i><i></i></div><img src="capture-calendrier.jpg" width="1400" height="626" loading="lazy" alt="Calendrier des planches : une ligne par planche, les cultures semaine après semaine, avec les récoltes à vendre marquées d'un panier"><figcaption><b>Le calendrier des planches</b>Une ligne par planche, une colonne par semaine. Le panier marque ce qui est prêt à vendre.</figcaption></figure>
+<figure class="rv"><div class="bar2" aria-hidden="true"><i></i><i></i><i></i></div><img src="capture-rotation.jpg" width="1400" height="626" loading="lazy" alt="Rotation sur quatre ans : pour chaque planche, la culture de chaque année et un conseil pour la suite"><figcaption><b>La rotation sur plusieurs années</b>Ce qui a poussé, ce qui vient, et un conseil pour la suite de chaque planche.</figcaption></figure>
+</div>
+<p class="rv" style="text-align:center;margin-top:34px"><a class="btn pri" href="./?demo=1">Explorer la démo, sans compte</a></p>
+</div></section>
+
+<section id="pourquoi"><div class="w">
+<div class="rv" style="text-align:center;max-width:760px;margin:0 auto"><p class="eyebrow">Pourquoi Mulot</p><h2 class="h2">Né sur le terrain, pas dans un bureau.</h2>
+<p class="lead" style="margin-left:auto;margin-right:auto">Entre le cahier, le tableur et la messagerie, on perd du temps et on rate des fenêtres de semis. Mulot réunit tout, avec les mots du métier.</p></div>
+<div class="tiles">
+<div class="tile rv"><h3>Simple, à tout âge</h3><p>De gros boutons, des phrases claires, pas de jargon informatique. Chaque écran dit ce qu'il fait et ce qu'il reste à faire.</p></div>
+<div class="tile rv"><h3>Prévu pour le champ</h3><p>La caisse de marché marche sans réseau, et l'application s'ouvre d'un geste depuis l'écran d'accueil de ton téléphone.</p></div>
+<div class="tile rv"><h3>Pensé pour la vente directe</h3><p>Paniers, marchés, restaurateurs, AMAP : tes ventes et tes récoltes sont reliées, de la planche à la facture.</p></div>
+</div>
+<div class="rv" style="max-width:680px;margin:48px auto 0;text-align:center"><p class="lead" style="margin:0 auto">Mulot est une application française conçue pour la vente directe et les petites fermes. Elle évolue avec les questions et les retours des maraîchers qui l'utilisent.</p></div>
+</div></section>
 
 <section id="formules" class="price" style="text-align:center"><div class="w">
 <div class="rv"><p class="eyebrow">Formules</p><h2 class="h2">Commence petit. Grandis avec ta ferme.</h2><p class="lead" style="margin-left:auto;margin-right:auto">30 jours d'essai gratuit, sans carte. Tu changes de formule ou tu arrêtes quand tu veux.</p>
@@ -326,7 +489,7 @@ nav{transition:box-shadow .3s}nav.sc{box-shadow:0 8px 30px -18px rgba(16,35,26,.
 <div class="cta"><a class="btn pri" href="./">Essayer gratuitement</a><a class="btn sec" href="./">Se connecter</a></div></div></div>
 </main>
 <footer><div class="w"><a class="brand" href="#top" style="font-size:18px"><svg viewBox="0 0 630 440" aria-hidden="true" style="width:40px;height:28px"><use href="#lg"/></svg>mulot</a><span>Planification maraîchère</span>
-<span class="sp"><a href="confidentialite.html">Confidentialité</a></span><a href="mailto:contact@mulot-app.fr">contact@mulot-app.fr</a><span>© 2026 Mulot</span></div></footer>
+<span class="sp"><a href="cgv.html">CGV</a> · <a href="confidentialite.html">Confidentialité</a></span><a href="mailto:contact@mulot-app.fr">contact@mulot-app.fr</a><span>© 2026 Mulot</span></div></footer>
 <script>
 (function(){
 document.documentElement.classList.add('js');
@@ -349,6 +512,17 @@ pr.style.transform='scaleX('+(h>0?Math.min(y/h,1):0)+')';nv.classList.toggle('sc
 if(!RM&&y<1400){if(ph){ph.style.translate='0 '+(y*.1).toFixed(1)+'px';ph.style.scale=(1-Math.min(y,700)/700*.06).toFixed(3)}
 fl.forEach(function(f,i){f.style.translate='0 '+(-y*(.06+i*.05)).toFixed(1)+'px'})}}
 addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(frame)}},{passive:true});frame();
+
+var xs=document.getElementById('couches');
+if(xs&&!RM){var st=xs.querySelector('.stack'),sy=[].slice.call(xs.querySelectorAll('.say>div:not(.dots)')),ds=[].slice.call(xs.querySelectorAll('.dots i')),ly=[].slice.call(xs.querySelectorAll('.ly')),ix=-1;
+function sm(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+function xf(){var r=xs.getBoundingClientRect(),tot=r.height-innerHeight;if(r.bottom<0||r.top>innerHeight)return;var p=Math.max(0,Math.min(1,-r.top/tot));
+st.style.setProperty('--e',sm(.04,.26,p).toFixed(3));
+var k=p<.26?0:Math.min(4,1+Math.floor((p-.26)/.185));
+if(k!==ix){ix=k;sy.forEach(function(e,i){e.classList.toggle('on',i===k)});ds.forEach(function(e,i){e.classList.toggle('on',i===k)});
+ly.forEach(function(l,i){var layer=3-i;var on=k>=1&&(k-1)===layer;l.classList.toggle('hot',on);l.classList.toggle('dim',k>=1&&!on)})}}
+addEventListener('scroll',function(){requestAnimationFrame(xf)},{passive:true});addEventListener('resize',xf);xf()}
+var dmo=document.querySelector('.dm');if(dmo){if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){es.forEach(function(e){dmo.classList.toggle('play',e.isIntersecting)})},{threshold:.35}).observe(dmo)}else{dmo.classList.add('play')}}
 var bm=document.getElementById('bm'),ba=document.getElementById('ba');
 function set(an){bm.setAttribute('aria-pressed',!an);ba.setAttribute('aria-pressed',an);
 document.querySelectorAll('[data-p]').forEach(function(s){var v=s.getAttribute('data-p').split('|');s.textContent=(an?v[1]:v[0])+' €'});
