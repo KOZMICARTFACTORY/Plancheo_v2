@@ -332,6 +332,23 @@ html:not(.js) .xs{height:auto;padding:96px 0}html:not(.js) .xs .pin{position:sta
 .eau2 figure{margin:0;border-radius:24px;background:#fff;overflow:hidden;min-width:0;box-shadow:0 30px 60px -36px rgba(0,0,0,.8)}
 .eau2 img{display:block;width:100%;height:auto}
 .eau2 figcaption{padding:14px 18px 18px;color:var(--ink2);font-size:15.5px;line-height:1.4}.eau2 figcaption b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
+
+/* réseau de voisins */
+.rn{background:#fff;border-radius:26px;padding:18px;box-shadow:0 0 0 1px rgba(20,88,61,.07),0 36px 70px -40px rgba(16,35,26,.4);position:relative;min-width:0;overflow:hidden}
+.rn h4{margin:0 0 2px;font-size:17px}.rn .sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.rn .it{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:#fbfdfb}
+.rn .it b{display:block;font-size:16px;color:var(--g1)}.rn .it span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.rn .tg{display:inline-block;font-size:12.5px;font-weight:600;color:var(--g2);background:var(--mint);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.rn .it .tg{display:inline-block;margin:0 0 6px;color:var(--g2)}.rn .it .ok{display:inline-block;margin-top:8px;color:#fff;font-size:14px;font-weight:600;color:#fff;background:var(--g2);border-radius:999px;padding:6px 14px}
+.rn .toast{position:absolute;left:18px;right:18px;bottom:16px;background:#10231a;color:#e8f3ec;border-radius:14px;padding:11px 14px;font-size:14.5px;opacity:0;transform:translateY(10px)}
+.js .rn.play .it{opacity:0;transform:translateY(12px);animation:rnin 11s infinite}
+.js .rn.play .it:nth-of-type(2){animation-delay:.9s}.js .rn.play .it:nth-of-type(3){animation-delay:1.8s}
+.js .rn.play .ok{animation:rnok 11s infinite 1.8s}
+.js .rn.play .toast{animation:rntoast 11s infinite}
+@keyframes rnin{0%,3%{opacity:0;transform:translateY(12px)}10%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes rnok{0%,40%{background:var(--g2);transform:none}46%{background:var(--g1);transform:scale(1.07)}52%,100%{background:var(--g2);transform:none}}
+@keyframes rntoast{0%,52%{opacity:0;transform:translateY(10px)}58%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.js .rn.play .it{opacity:1;transform:none;animation:none}.js .rn.play .ok{animation:none}.js .rn.play .toast{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -478,6 +495,16 @@ html:not(.js) .xs{height:auto;padding:96px 0}html:not(.js) .xs .pin{position:sta
 <div class="tile rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><h3>Tes données, à toi</h3><p>Exporte tout quand tu veux. Pas de piège, pas de verrou.</p><div class="mini m6" aria-hidden="true"><span class="bx"></span><span class="fl2">.xlsx</span></div></div>
 </div></div></section>
 
+<section id="reseau"><div class="w split">
+<div class="tx rv"><p class="eyebrow">Entre voisins</p><h2 class="h2">Ton réseau de maraîchers, dans ton appli.</h2>
+<p class="lead">Crée un groupe privé avec les maraîchers que tu connais. Prête ta remorque, trouve deux bras pour un samedi, passe tes surplus de courgettes avant qu'ils ne se perdent.</p>
+<ul class="ticks"><li>Des groupes privés, sur invitation par lien.</li><li>Tu ne montres que ce que tu publies : jamais tes planches ni tes chiffres.</li><li>Une valeur indicative pour que l'entraide reste équitable.</li></ul></div>
+<div class="rn rv" aria-label="Exemple d'un tableau d'entraide entre voisins maraîchers"><h4>Maraîchers du nord Mayenne</h4><p class="sub">3 membres · exemple</p>
+<div class="it"><span class="tg">Je prête</span><b>Désherbeur thermique 80 cm</b><span>2 jours · environ 30 €</span><span class="ok">Ça m'intéresse</span></div>
+<div class="it"><span class="tg">Surplus</span><b>Courgettes, 40 kg</b><span>Valable jusqu'à samedi</span></div>
+<div class="it"><span class="tg">Je cherche</span><b>Deux bras pour planter des poireaux</b><span>Samedi matin · 4 h</span></div>
+<div class="toast" aria-hidden="true">Marc est intéressé par ton annonce.</div></div>
+</div></section>
 <section id="captures"><div class="w">
 <div class="rv" style="text-align:center;max-width:760px;margin:0 auto"><p class="eyebrow">Dans l'appli</p><h2 class="h2">Voilà à quoi ça ressemble.</h2><p class="lead" style="margin-left:auto;margin-right:auto">Ces écrans viennent de la démonstration de Mulot, avec une ferme fictive.</p></div>
 <div class="cap2">
@@ -634,5 +661,6 @@ function rs(){size();draw()}
 if(window.ResizeObserver)new ResizeObserver(function(){rs()}).observe(cv);else window.addEventListener('resize',rs);
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?go():halt()})},{threshold:.15}).observe(cv);else go();
 })();
+var rno=document.querySelector('.rn');if(rno&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){rno.classList.toggle('play',e.isIntersecting)})},{threshold:.35}).observe(rno)}
 </script>
 </body></html>
