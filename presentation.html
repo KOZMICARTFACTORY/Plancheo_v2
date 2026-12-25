@@ -303,6 +303,16 @@ html:not(.js) .xs{height:auto;padding:96px 0}html:not(.js) .xs .pin{position:sta
 .cap2 .bar2{display:flex;gap:6px;padding:12px 16px;background:#eef4ee}.cap2 .bar2 i{width:10px;height:10px;border-radius:50%;background:#c9d8cd}
 .cap2 img{display:block;width:100%;height:auto}
 .cap2 figcaption{padding:16px 20px 20px;color:var(--ink2);font-size:16px;line-height:1.4}.cap2 figcaption b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
+
+/* comparatif par familles d'outils */
+.cmp{margin-top:44px;overflow-x:auto;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(20,88,61,.07),0 36px 70px -44px rgba(16,35,26,.35)}
+.cmp table{width:100%;min-width:720px;border-collapse:collapse;font-size:15.5px}
+.cmp th,.cmp td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp thead th{font-size:14px;color:var(--mut);font-weight:650;background:#f7faf6}
+.cmp th[scope=row]{font-weight:650;color:var(--ink);width:30%}
+.cmp .me{background:#eaf5ee}.cmp thead .me{background:var(--g2);color:#fff;font-size:16px}
+.cmp .y{color:var(--g1);font-weight:700}.cmp .n{color:#8a9a90}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv .h2{filter:none}.js .rv .bar,.js .rv .pt i,.js .rv .bars i{transform:none;transition:none}.js .rv svg path[stroke="#6fe0b4"],.js .rv .panel svg polyline,.js .rv.panel svg polyline{stroke-dashoffset:0;transition:none}.js .rv.panel svg circle{opacity:1;transition:none}.js .rv .risk span,.js .rv .ticks li{opacity:1;transform:none;transition:none}.js .rv{opacity:1;transform:none;transition:none}.fl{animation:none!important}}
 </style>
 </head>
@@ -460,6 +470,21 @@ html:not(.js) .xs{height:auto;padding:96px 0}html:not(.js) .xs .pin{position:sta
 <div class="tile rv"><h3>Pensé pour la vente directe</h3><p>Paniers, marchés, restaurateurs, AMAP : tes ventes et tes récoltes sont reliées, de la planche à la facture.</p></div>
 </div>
 <div class="rv" style="max-width:680px;margin:48px auto 0;text-align:center"><p class="lead" style="margin:0 auto">Mulot est une application française conçue pour la vente directe et les petites fermes. Elle évolue avec les questions et les retours des maraîchers qui l'utilisent.</p></div>
+</div></section>
+
+<section id="comparer"><div class="w">
+<div class="rv" style="text-align:center;max-width:760px;margin:0 auto"><p class="eyebrow">Pourquoi pas autre chose</p><h2 class="h2">Un seul outil, au lieu de quatre.</h2><p class="lead" style="margin-left:auto;margin-right:auto">Un cahier, un tableur, un logiciel de planification et un logiciel de vente : chacun fait bien sa part. Mulot les relie.</p></div>
+<div class="cmp rv"><table>
+<thead><tr><th><span class="sr" style="position:absolute;left:-9999px">Fonction</span></th><th scope="col">Cahier et tableur</th><th scope="col">Logiciel de planification seul</th><th scope="col">Logiciel de vente seul</th><th scope="col" class="me">Mulot</th></tr></thead>
+<tbody>
+<tr><th scope="row">Planning de l'année, planche par planche</th><td>À la main</td><td class="y">Oui</td><td class="n">Non</td><td class="me y">Oui</td></tr>
+<tr><th scope="row">Relief, poches de froid et gel parcelle par parcelle</th><td class="n">Non</td><td>Selon l'outil</td><td class="n">Non</td><td class="me y">Oui</td></tr>
+<tr><th scope="row">Dates de récolte recalculées avec la météo</th><td class="n">Non</td><td>Selon l'outil</td><td class="n">Non</td><td class="me y">Oui</td></tr>
+<tr><th scope="row">Boutique en ligne, caisse de marché, factures</th><td>À part</td><td>Dans un autre outil</td><td class="y">Oui</td><td class="me y">Oui</td></tr>
+<tr><th scope="row">Récolte, commande et facture sans ressaisie</th><td>Tout à ressaisir</td><td>Ressaisie vers l'outil de vente</td><td>Sans le planning</td><td class="me y">Oui, tout est relié</td></tr>
+<tr><th scope="row">Caisse qui marche sans réseau au marché</th><td class="y">Oui, sur papier</td><td>Selon l'outil</td><td>Selon l'outil</td><td class="me y">Oui</td></tr>
+</tbody></table></div>
+<p class="note rv" style="text-align:center;margin-top:18px">Comparaison par familles d'outils, pas par marque. « Selon l'outil » : cela varie d'un logiciel à l'autre.</p>
 </div></section>
 
 <section id="formules" class="price" style="text-align:center"><div class="w">
