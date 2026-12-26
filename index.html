@@ -1121,7 +1121,7 @@ function vStart(){const y=ui.y||ty,sm=SEAS[ui.se][1];
 /* ---------- vues ---------- */
 function vPlanning(){
  const L=S.series.filter(s=>{const a=K[s.id];return(!ui.y||!a.year||a.year==ui.y)&&(!ui.p||s.p===ui.p)}).sort(SORTS[ui.so]||SORTS.date);
- return planCoh()+`<div class="bar">${yearSel('y',1)}<select onchange="ui.p=this.value;R()"><option value="">Toutes planches</option>${S.pl.map(p=>`<option ${ui.p===p.id?'selected':''}>${esc(p.id)}</option>`).join('')}</select>${sortSel()}${whereSel(1)}<input id="qc" list="cl" placeholder="Culture…" style="width:130px"><input id="qd" type="date" value="${TODAY}"><button class="btn pri" onclick="quick()">✨ Placer automatiquement</button><button class="btn" onclick="addSerie()">+ Ligne libre</button><button class="btn" onclick="reconduire()">Reconduire la saison → ${(ui.y||ty)+1}</button><span class="mut">${L.length} série(s)</span></div>
+ return planCoh()+`<div class="bar">${yearSel('y',1)}<select onchange="ui.p=this.value;R()"><option value="">Toutes planches</option>${S.pl.map(p=>`<option ${ui.p===p.id?'selected':''}>${esc(p.id)}</option>`).join('')}</select>${sortSel()}${whereSel(1)}<input id="qc" list="cl" placeholder="Culture…" style="width:130px"><input id="qd" type="date" value="${TODAY}"><button class="btn pri" onclick="quick()">✨ Placer automatiquement</button><button class="btn" onclick="addSerie()">+ Ligne libre</button><button class="btn" onclick="reconduire()">Reconduire la saison → ${(ui.y||ty)+1}</button><button class="btn" onclick="xl()">📊 Exporter en Excel</button><span class="mut">${L.length} série(s)</span></div>
 <div class="wrap"><table><tr><th>Planche<th>Culture<th>Surface m²<th>Prévue<th>Réelle<th>Variété<th>Semis fait<th>Récolte finie<th>Stade<th>Récolte<th>Plants (+15 %)<th>kg<th>Commander avant<th>Reçu vers<th>Rotation<th></tr>${L.map(s=>{const a=K[s.id],i=s.id;return`<tr class="${a.al&&a.al!=='OK'?'rw':''}" title="${esc(alWhy(s))}"><td>${plSel(s.p,cell(i+'p',`onchange="U(${i},'p',this.value)"`))}
 <td><input list="cl" class="${a.c||!s.c?'':'bad'}" value="${esc(s.c)}" ${cell(i+'c',`onchange="U(${i},'c',this.value)"`)}>
 <td><input type="number" step="0.1" value="${s.s}" ${cell(i+'s',`onchange="U(${i},'s',this.value)"`)}>
@@ -1132,7 +1132,7 @@ function vPlanning(){
 <td><input type="checkbox" ${s.rf?'checked':''} onchange="U(${i},'rf',this.checked)">
 <td>${stade(s,a)}<td>${a.mat?fr(a.mat)+' → '+fr(a.fin):''}<td>${a.plants??''}<td>${a.kg!=null?Math.round(a.kg):''}${xpCells(s)}
 <td class="${a.al==='OK'?'ok':'warn'}">${a.al||''}${a.al&&a.al!=='OK'?`<br><small>${esc(alWhy(s))}</small><br><button class="btn" onclick="fixSerie(${i})">Autre planche</button>`:''}${a.st&&horsSaison(s.c,a.st)&&!(PL[s.p]&&PL[s.p].ab==='Abri')?'<br><span class="warn">⚠ Hors saison</span>':''}<td><button class="btn" onclick="delSerie(${i})">✕</button></tr>`}).join('')}</table></div>
-${L.length?'':`<div class="empty"><b>Aucune série pour l’instant</b><p class="mut">Commence par un kit de saison : le planning se remplit en un clic.</p><button class="btn pri" onclick="ui.tab='start';R()">Ouvrir Démarrer</button></div>`}<p class="mut">Date réelle vide = la date prévue sert de référence. « Commander avant » et « Reçu vers » se calculent avec ton délai de livraison (réglable dans Export et sauvegarde); en orange : à commander maintenant. Une culture en rouge n’existe pas dans le Catalogue.</p>`}
+${L.length?'':`<div class="empty"><b>Aucune série pour l’instant</b><p class="mut">Commence par un kit de saison : le planning se remplit en un clic.</p><button class="btn pri" onclick="ui.tab='start';R()">Ouvrir Démarrer</button></div>`}<p class="mut">Date réelle vide = la date prévue sert de référence. « Commander avant » et « Reçu vers » se calculent avec ton délai de livraison (réglable dans Export et sauvegarde); en orange : à commander maintenant. Une culture en rouge n’existe pas dans le Catalogue.</p>${xpPreview(ui.y||ty,ui.p)}`}
 
 function vRotation(){
  const ys=[0,1,2,3,4].map(i=>ui.sy+i),js=[...new Set(S.pl.map(p=>p.j))];
@@ -1254,14 +1254,42 @@ function xpZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const
  return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function xpDelais(){const p=S.plus||{};return{dl:p.dlCmd!=null&&p.dlCmd!==''?Math.max(0,+p.dlCmd||0):14,rm:p.dlRec!=null&&p.dlRec!==''?Math.max(0,+p.dlRec||0):7}}
 function xpCells(s){const a=K[s.id];if(!a||!a.st)return'<td><td>';const d=xpDates(s),base=d.sem||d.st,fait=s.sf||s.rf||base<TODAY,late=!fait&&d.com<TODAY;return`<td class="${late?'warn':''}" title="Délai de livraison ${xpDelais().dl} jours avant la réception">${late?'⚠ ':''}${fr(d.com)}<td>${fr(d.rec)}`}
+function xpPreview(y,pl){
+ const ws0=lundi(y+'-01-01'),W=[];for(let d=ws0;d<=y+'-12-31';d=addD(d,7))W.push(d);
+ const sr=xpSer(y,pl),pi=Object.fromEntries(S.pl.map((p,i)=>[p.id,i])),mOf=d=>+addD(d,3).slice(5,7),gs={};
+ sr.forEach(s=>{const j=(PL[s.p]||{}).j||'Sans jardin';(gs[j]=gs[j]||[]).push(s)});
+ let mh='',i=0;while(i<W.length){const m=mOf(W[i]);let n=1;while(i+n<W.length&&mOf(W[i+n])===m)n++;mh+=`<th class="xm${m%2?'':' b'}" colspan="${n}">${n>1?MOIS[m].charAt(0).toUpperCase()+MOIS[m].slice(1):MOIS[m].slice(0,3)}</th>`;i+=n}
+ const cur=W.findIndex(w=>TODAY>=w&&TODAY<=addD(w,6)),NC=W.length+2;
+ const body=Object.keys(gs).sort((a,b)=>a.localeCompare(b,'fr')).map(j=>`<tr><th class="xg" colspan="${NC}">${esc(j)}</th></tr>`+gs[j].sort((a,b)=>(pi[a.p]??99)-(pi[b.p]??99)||K[a.id].st.localeCompare(K[b.id].st)).map(s=>{const d=xpDates(s);
+  return`<tr><th class="xl"><b>${esc(s.p)}</b> ${esc(s.c)}${s.v?` <small>${esc(s.v)}</small>`:''}</th>${W.map((w,k)=>{const ph=xpPhase(d,w,addD(w,6));return`<td class="xc${ph.k?' k-'+ph.k:''}${k===cur?' now':''}"${ph.n?` title="${esc(ph.n+' · semaine du '+fr(w))}"`:''}>${ph.t}</td>`}).join('')}</tr>`}).join('')).join('');
+ return`<style>.xpv{margin-top:22px}.xpv .xs{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:70vh}.xpv table{border-collapse:separate;border-spacing:0;font-size:12px}
+.xpv th,.xpv td{padding:0}.xpv .xl{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;font-weight:400;white-space:nowrap;padding:0 12px 0 10px;min-width:150px;max-width:210px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line);height:24px}
+.xpv .xl small{color:var(--mut)}.xpv thead th{position:sticky;top:0;z-index:3}.xpv .xm{background:var(--acc);color:#fff;font-size:11px;height:22px;border-left:1px solid rgba(255,255,255,.3)}.xpv .xm.b{background:#1f6a40}.xpv .xw{background:var(--hd);color:var(--mut);font-size:9px;height:16px;min-width:18px}.xpv thead .xl{z-index:4;background:var(--hd)}
+.xpv .xg{position:sticky;left:0;text-align:left;background:var(--hd);color:var(--fg);padding:5px 10px;font-size:12px;border-top:1px solid var(--line)}.xpv .xc{min-width:18px;height:24px;text-align:center;font-size:9.5px;font-weight:700;color:#fff;border-bottom:1px solid rgba(0,0,0,.05);border-right:1px solid rgba(0,0,0,.04)}
+.xpv .k-cmd{background:#${XPC.cmd}}.xpv .k-rec{background:#${XPC.rec}}.xpv .k-sem{background:#${XPC.sem};color:#3b3000}.xpv .k-pla{background:#${XPC.pla}}.xpv .k-pep{background:#${XPC.pep}}.xpv .k-gro{background:#${XPC.gro}}.xpv .k-har{background:#${XPC.har}}.xpv .now{box-shadow:inset 2px 0 0 var(--bad)}
+.xpv .lg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xpv .lg span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--fg)}.xpv .lg i{width:14px;height:14px;border-radius:4px;display:inline-block}</style>
+<div class="xpv"><h3>Ton année en semaines</h3><p class="mut">Ce tableau se met à jour tout seul quand tu modifies ton planning. Le trait rouge marque la semaine en cours. C’est la même affiche que dans l’export Excel.</p>
+<div class="lg">${[['cmd','Commande'],['rec','Réception'],['sem','Semis'],['pep','En pépinière'],['pla','Plantation'],['gro','Croissance'],['har','Récolte']].map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('')}</div>
+${sr.length?`<div class="xs"><table><thead><tr><th class="xl" rowspan="2">Planche et culture</th>${mh}</tr><tr>${W.map(w=>`<th class="xw">${sem(w)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`:`<div class="empty"><b>Rien à afficher pour ${y}</b><p class="mut">Ajoute des séries au planning : l’affiche se remplit toute seule.</p></div>`}
+<div class="bar" style="margin-top:10px"><button class="btn pri" onclick="xl()">📊 Exporter cette affiche en Excel (A3)</button></div></div>`}
 function XD(k,v){S.plus=S.plus||{};S.plus[k]=v===''?'':Math.max(0,Math.round(+v||0));later()}
 function xpDates(s){const a=K[s.id],{dl,rm}=xpDelais(),base=a.sem||a.st,rec=addD(base,-rm),com=addD(rec,-dl);return{com,rec,sem:a.sem||'',st:a.st,mat:a.mat||'',fin:a.fin||'',pep:!!a.sem}}
 function xpTitle(sh,y,titre,sous,ncol){const st=sh.st;sh.set(0,0,titre,{b:1,sz:20,c:'FFFFFF',f:XPC.g0,h:'left'});sh.fill(0,1,ncol-1,{f:XPC.g0});sh.merge(0,0,0,ncol-1);sh.h[0]=34;
  sh.set(1,0,sous,{i:1,sz:10,c:XPC.mut,f:XPC.mint,h:'left'});sh.fill(1,1,ncol-1,{f:XPC.mint});sh.merge(1,0,1,ncol-1);sh.h[1]=18}
 function xpFerme(){try{return(ENT&&ENT().nom)||''}catch(e){return''}}
+function xpSer(y,pl){const f0=y+'-01-01',f1=y+'-12-31';return S.series.filter(s=>K[s.id]&&K[s.id].st&&(!pl||s.p===pl)).filter(s=>{const d=xpDates(s);return d.com<=f1&&(d.fin||d.st)>=f0})}
+function xpPhase(d,w,we){const ev=(x)=>x&&x>=w&&x<=we;
+ if(d.mat&&d.fin&&w<=d.fin&&we>=d.mat)return{t:'H',k:'har',n:'Récolte'};
+ if(ev(d.st))return d.pep?{t:'P',k:'pla',n:'Plantation'}:{t:'S',k:'sem',n:'Semis en place'};
+ if(d.pep&&ev(d.sem))return{t:'S',k:'sem',n:'Semis en pépinière'};
+ if(ev(d.rec))return{t:'R',k:'rec',n:'Réception des graines ou plants'};
+ if(ev(d.com))return{t:'C',k:'cmd',n:'À commander'};
+ if(d.pep&&d.sem&&w>d.sem&&w<d.st)return{t:'',k:'pep',n:'En pépinière'};
+ if(d.st&&d.mat&&w>d.st&&we<d.mat)return{t:'',k:'gro',n:'Croissance'};
+ return{t:'',k:'',n:''}}
 function xpPoster(wb,y){
  const st=wb.st,sh=XSheet('Année en semaines',st),ws0=lundi(y+'-01-01'),W=[];for(let d=ws0;d<=y+'-12-31';d=addD(d,7))W.push(d);
- const NC=4,N=NC+W.length,fin0=y+'-01-01',fin1=y+'-12-31',sr=S.series.filter(s=>K[s.id]&&K[s.id].st&&K[s.id].fam!=='Engrais vert'||K[s.id]&&K[s.id].st).filter(s=>{const d=xpDates(s);return d.com<=fin1&&(d.fin||d.st)>=fin0});
+ const NC=4,N=NC+W.length,fin0=y+'-01-01',fin1=y+'-12-31',sr=xpSer(y);
  sh.tab=XPC.g2;sh.paper=8;sh.zoom=90;sh.cols=[11,22,16,7,...W.map(()=>3.6)];
  xpTitle(sh,y,'Planification '+y+(xpFerme()?' · '+xpFerme():''),'Ton année semaine par semaine : commander, recevoir, semer, planter, récolter. Édité le '+fr(TODAY)+' avec Mulot.',N);
  const LEG=[['C','Commande',XPC.cmd,'FFFFFF'],['R','Réception',XPC.rec,'FFFFFF'],['S','Semis',XPC.sem,XPC.txt],['','En pépinière',XPC.pep,XPC.txt],['P','Plantation',XPC.pla,'FFFFFF'],['','Croissance',XPC.gro,XPC.txt],['H','Récolte',XPC.har,'FFFFFF']];
@@ -1281,15 +1309,7 @@ function xpPoster(wb,y){
   sh.set(r,0,j,{b:1,sz:12,c:XPC.g0,f:XPC.mint,h:'left',bd:XPC.line});sh.fill(r,1,N-1,{f:XPC.mint,bd:XPC.line});sh.merge(r,0,r,N-1);sh.h[r]=22;r++;
   gs[j].sort((a,b)=>(pi[a.p]??99)-(pi[b.p]??99)||K[a.id].st.localeCompare(K[b.id].st)).forEach(s=>{const a=K[s.id],d=xpDates(s);
    sh.set(r,0,s.p,{b:1,h:'left',bd:XPC.line});sh.set(r,1,s.c,{h:'left',bd:XPC.line});sh.set(r,2,s.v||'',{sz:10,c:XPC.mut,h:'left',bd:XPC.line});sh.set(r,3,s.s,{sz:10,h:'center',bd:XPC.line,nf:'0.#'});sh.h[r]=19;
-   W.forEach((w,i)=>{const we=addD(w,6);let t='',f='',c='FFFFFF';
-    if(d.mat&&d.fin&&w<=d.fin&&we>=d.mat){t='H';f=XPC.har}
-    else if(ev(d.st,w,we)){t=d.pep?'P':'S';f=d.pep?XPC.pla:XPC.sem;c=d.pep?'FFFFFF':XPC.txt}
-    else if(d.pep&&ev(d.sem,w,we)){t='S';f=XPC.sem;c=XPC.txt}
-    else if(ev(d.rec,w,we)){t='R';f=XPC.rec}
-    else if(ev(d.com,w,we)){t='C';f=XPC.cmd}
-    else if(d.pep&&d.sem&&w>d.sem&&w<d.st){f=XPC.pep}
-    else if(d.st&&d.mat&&w>d.st&&we<d.mat){f=XPC.gro}
-    sh.set(r,NC+i,t,{b:1,sz:9,c:c,f:f||undefined,h:'center',bd:'E3EBE5'})});r++})});
+   W.forEach((w,i)=>{const ph=xpPhase(d,w,addD(w,6)),f=ph.k?XPC[ph.k]:'',c=['sem','pep','gro'].includes(ph.k)?XPC.txt:'FFFFFF';sh.set(r,NC+i,ph.t,{b:1,sz:9,c:c,f:f||undefined,h:'center',bd:'E3EBE5'})});r++})});
  r++;sh.set(r,0,'Les dates de commande et de réception se calculent avec ton délai de livraison ('+xpDelais().dl+' jours) et ta marge avant semis ('+xpDelais().rm+' jours). Tu peux les régler dans Export et sauvegarde.',{i:1,sz:9,c:XPC.mut});sh.merge(r,0,r,N-1);
  sh.titles='$'+(MR+1)+':$'+(DR+1);return sh}
 function xpCmd(wb,y){
@@ -2105,7 +2125,7 @@ window.profOpen=(keep)=>{if(!keep){window.__prof=null;const o=P().profil;if(o){c
   const A={plan:['start','Choisir mes cultures de saison'],recolte:['journal','Noter une récolte'],vente:['tarifs','Régler mes prix et ouvrir la vente'],equipe:['equipe','Inviter mon équipe'],terrain:['carte','Placer ma ferme sur la carte']},acts=(d.r.but||['plan']).slice(0,3).map(k=>A[k]).filter(Boolean);if(!acts.length)acts.push(A.plan);
   body=`<h2 style="margin:0 0 6px;font-size:1.3rem">Merci, voilà par où commencer</h2><p class="mut" style="margin:0 0 12px">D’après tes réponses, la formule <b>${rec}</b> te correspond. Tu as 30 jours d’essai, sans carte. Tu peux changer d’avis à tout moment.</p><div style="display:flex;flex-direction:column;gap:8px">${acts.map(([t,l],i)=>`<button class="btn${i?'':' pri'}" style="justify-content:flex-start;text-align:left;min-height:46px" onclick="profGo('${t}')">${i+1}. ${l}</button>`).join('')}</div><div class="bar" style="margin-top:14px;justify-content:space-between"><button class="btn" onclick="profBack()">Retour</button><button class="btn" onclick="profDone()">Je regarde d’abord</button></div>`}
  w.innerHTML=`<div style="position:relative;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:22px 20px 18px">${d.i===0?'<h1 style="margin:0 0 4px;font-size:1.05rem;color:var(--acc)">Bienvenue sur Mulot</h1><p class="mut" style="margin:0 0 14px;font-size:13.5px">5 questions rapides pour adapter Mulot à ta ferme. Tu peux passer ou modifier plus tard dans Compte.</p>':''}${body}${d.i<n?`<p style="margin:12px 0 0;text-align:center"><button class="btn" onclick="profLater()" style="border-color:transparent;background:none;color:var(--mut);font-size:13px">Plus tard</button></p>`:''}</div>`;document.body.appendChild(w)};
-window.APP_V=111;window.appMaj=async()=>{try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister();const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(e){}const u=new URL(location.href);u.searchParams.delete('ouvrir');u.searchParams.set('v',Date.now());location.replace(u.toString())};
+window.APP_V=113;window.appMaj=async()=>{try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister();const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(e){}const u=new URL(location.href);u.searchParams.delete('ouvrir');u.searchParams.set('v',Date.now());location.replace(u.toString())};
 window.verCard=()=>`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Version de l’application : ${APP_V}</b><p class="mut" style="margin:4px 0 8px">Si une nouveauté n’apparaît pas, touche ce bouton pour recharger la dernière version.</p><button class="btn" onclick="appMaj()">Mettre à jour maintenant</button></div></div>`;
 window.presCard=()=>`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Découvrir Mulot</b><p class="mut" style="margin:4px 0 8px">La présentation de toutes les fonctionnalités et des formules.</p><a class="btn" href="https://mulot-app.fr/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Voir la présentation</a></div></div>`;window.profCard=()=>{return presCard()+verCard()+profCard0()};window.profCard0=()=>{const p=P().profil,L={inst:'installé(e)',proj:'en projet',jar:'grand potager',form:'en formation',s1:'moins de 1 000 m²',s2:'1 000 à 5 000 m²',s3:'5 000 m² à 1 ha',s4:'plus d’1 ha',s0:'surface à définir'};return`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Mon profil</b><p class="mut" style="margin:4px 0 8px">${p?`Tu es ${esc(L[p.act]||'—')}, ${esc(L[p.surf]||'surface à définir')}. Formule conseillée : ${profReco()}.`:'Réponds à 5 questions pour que Mulot s’adapte à ta ferme.'}</p><button class="btn" onclick="profOpen(0)">${p?'Refaire le questionnaire':'Répondre aux questions'}</button></div></div>`};
 window.profCheck=()=>{try{if(!SBU||window.__demoMode||document.getElementById('profwiz'))return !!document.getElementById('profwiz');if((localStorage.getItem('pl_role')||'gerant')!=='gerant')return false;if(P().profil||localStorage.getItem('mulot_prof_'+SBU.id))return false;const w=window.__sub;if(w&&w.rows&&w.rows.length)return false;try{localStorage.setItem('mulot_prof_'+SBU.id,'1')}catch(e){}profOpen(0);return true}catch(e){return false}};
@@ -7645,8 +7665,8 @@ const view=()=>{
 TABS.reseau=['🤝 Mon réseau',view];
 const inv=/[?&]reseau=([a-z0-9]{6,24})/i.exec(location.search);
 let sv='';try{sv=localStorage.getItem('mulot_net_inv')||''}catch(e){}if(inv)try{localStorage.setItem('mulot_net_inv',inv[1].toLowerCase())}catch(e){}
-const ic_=inv?inv[1].toLowerCase():sv;if(ic_){N.inv=1;N.f.cd=ic_}
-if(N.inv){let n=0;const iv=setInterval(()=>{n++;if(n>90||N.shown){clearInterval(iv);return}if(U()){N.shown=1;clearInterval(iv);try{ui.tab='reseau';R()}catch(e){}}},2000)}
+const ic_=inv?inv[1].toLowerCase():sv;if(ic_){N.f.cd=ic_;if(inv)N.inv=1}
+if(N.inv){let n=0;const iv=setInterval(()=>{n++;if(n>90||N.shown){clearInterval(iv);return}if(U()){N.shown=1;clearInterval(iv);try{localStorage.removeItem('mulot_net_inv')}catch(e){}try{ui.tab='reseau';R()}catch(e){}}},2000)}
 })();
 /* après un kit ou une liste, le calendrier des planches s'ouvre sur la première date placée */
 ['applyKit','applyList'].forEach(n=>{const f=window[n];if(typeof f==='function'&&!f.__g){window[n]=function(){const av=new Set(S.series.map(s=>s.id)),r=f.apply(this,arguments);try{const d=S.series.filter(s=>!av.has(s.id)).map(s=>s.pr).filter(Boolean).sort();if(d.length)ui.w=lundi(d[0])}catch(e){}return r};window[n].__g=1}});
