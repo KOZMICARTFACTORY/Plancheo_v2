@@ -1122,7 +1122,7 @@ function vStart(){const y=ui.y||ty,sm=SEAS[ui.se][1];
 function vPlanning(){
  const L=S.series.filter(s=>{const a=K[s.id];return(!ui.y||!a.year||a.year==ui.y)&&(!ui.p||s.p===ui.p)}).sort(SORTS[ui.so]||SORTS.date);
  return planCoh()+`<div class="bar">${yearSel('y',1)}<select onchange="ui.p=this.value;R()"><option value="">Toutes planches</option>${S.pl.map(p=>`<option ${ui.p===p.id?'selected':''}>${esc(p.id)}</option>`).join('')}</select>${sortSel()}${whereSel(1)}<input id="qc" list="cl" placeholder="Culture…" style="width:130px"><input id="qd" type="date" value="${TODAY}"><button class="btn pri" onclick="quick()">✨ Placer automatiquement</button><button class="btn" onclick="addSerie()">+ Ligne libre</button><button class="btn" onclick="reconduire()">Reconduire la saison → ${(ui.y||ty)+1}</button><span class="mut">${L.length} série(s)</span></div>
-<div class="wrap"><table><tr><th>Planche<th>Culture<th>Surface m²<th>Prévue<th>Réelle<th>Variété<th>Semis fait<th>Récolte finie<th>Stade<th>Récolte<th>Plants (+15 %)<th>kg<th>Rotation<th></tr>${L.map(s=>{const a=K[s.id],i=s.id;return`<tr class="${a.al&&a.al!=='OK'?'rw':''}" title="${esc(alWhy(s))}"><td>${plSel(s.p,cell(i+'p',`onchange="U(${i},'p',this.value)"`))}
+<div class="wrap"><table><tr><th>Planche<th>Culture<th>Surface m²<th>Prévue<th>Réelle<th>Variété<th>Semis fait<th>Récolte finie<th>Stade<th>Récolte<th>Plants (+15 %)<th>kg<th>Commander avant<th>Reçu vers<th>Rotation<th></tr>${L.map(s=>{const a=K[s.id],i=s.id;return`<tr class="${a.al&&a.al!=='OK'?'rw':''}" title="${esc(alWhy(s))}"><td>${plSel(s.p,cell(i+'p',`onchange="U(${i},'p',this.value)"`))}
 <td><input list="cl" class="${a.c||!s.c?'':'bad'}" value="${esc(s.c)}" ${cell(i+'c',`onchange="U(${i},'c',this.value)"`)}>
 <td><input type="number" step="0.1" value="${s.s}" ${cell(i+'s',`onchange="U(${i},'s',this.value)"`)}>
 <td><input type="date" value="${s.pr}" ${cell(i+'pr',`onchange="U(${i},'pr',this.value)"`)}>
@@ -1130,9 +1130,9 @@ function vPlanning(){
 <td><input value="${esc(s.v)}" ${cell(i+'v',`onchange="U(${i},'v',this.value)"`)} style="width:90px">
 <td><input type="checkbox" ${s.sf?'checked':''} ${a.sem?'':'disabled'} onchange="U(${i},'sf',this.checked)">
 <td><input type="checkbox" ${s.rf?'checked':''} onchange="U(${i},'rf',this.checked)">
-<td>${stade(s,a)}<td>${a.mat?fr(a.mat)+' → '+fr(a.fin):''}<td>${a.plants??''}<td>${a.kg!=null?Math.round(a.kg):''}
+<td>${stade(s,a)}<td>${a.mat?fr(a.mat)+' → '+fr(a.fin):''}<td>${a.plants??''}<td>${a.kg!=null?Math.round(a.kg):''}${xpCells(s)}
 <td class="${a.al==='OK'?'ok':'warn'}">${a.al||''}${a.al&&a.al!=='OK'?`<br><small>${esc(alWhy(s))}</small><br><button class="btn" onclick="fixSerie(${i})">Autre planche</button>`:''}${a.st&&horsSaison(s.c,a.st)&&!(PL[s.p]&&PL[s.p].ab==='Abri')?'<br><span class="warn">⚠ Hors saison</span>':''}<td><button class="btn" onclick="delSerie(${i})">✕</button></tr>`}).join('')}</table></div>
-${L.length?'':`<div class="empty"><b>Aucune série pour l’instant</b><p class="mut">Commence par un kit de saison : le planning se remplit en un clic.</p><button class="btn pri" onclick="ui.tab='start';R()">Ouvrir Démarrer</button></div>`}<p class="mut">Date réelle vide = la date prévue sert de référence. Une culture en rouge n’existe pas dans le Catalogue.</p>`}
+${L.length?'':`<div class="empty"><b>Aucune série pour l’instant</b><p class="mut">Commence par un kit de saison : le planning se remplit en un clic.</p><button class="btn pri" onclick="ui.tab='start';R()">Ouvrir Démarrer</button></div>`}<p class="mut">Date réelle vide = la date prévue sert de référence. « Commander avant » et « Reçu vers » se calculent avec ton délai de livraison (réglable dans Export et sauvegarde); en orange : à commander maintenant. Une culture en rouge n’existe pas dans le Catalogue.</p>`}
 
 function vRotation(){
  const ys=[0,1,2,3,4].map(i=>ui.sy+i),js=[...new Set(S.pl.map(p=>p.j))];
@@ -1211,9 +1211,146 @@ function tables(y,all){
  Object.entries(REG).forEach(([k,[n,F]])=>{const C=F.filter(f=>f[2]!=='photo');if(RG(k).length)T.push({n,h:C.map(f=>f[1]),r:RG(k).map(r=>C.map(f=>r[f[0]]??''))})});
  T.push({n:'Tarifs',h:['Culture','Catalogue €/kg',...CANAUX],r:liste().map(c=>[c,CAT[c].prix,...CANAUX.map(k=>prix(k,c))])},{n:'Coût de revient '+y,h:['Culture','m²','kg','Heures','Main-d’œuvre €','Achats €','Charges réparties €','Coût €/kg'],r:Object.values(couts(y)).map(r=>[r.c,E(r.m2),E(r.kg),E(r.h),E(r.mo),E(r.a),E(r.gen),E(r.ckg)])},{n:'Paiements abonnés',h:['Abonné','Contrat €','Payé €'],r:RG('abo').map(a=>[a.nom,aboTot(a),aboPaye(a)])});return T}
 function bk(){S.lb=TODAY;window.__sys=1;save();saveFile('assolement-sauvegarde-'+TODAY+'.json',JSON.stringify(S,null,1))}
-function xl(){if(typeof XLSX==='undefined'){ui.msg='Bibliothèque Excel non chargée.';return R()}
- const wb=XLSX.utils.book_new();tables(ui.y||ty,1).forEach(t=>{const ws=XLSX.utils.aoa_to_sheet([t.h,...t.r]);ws['!cols']=t.h.map((h,i)=>({wch:Math.min(32,Math.max(String(h).length,...t.r.map(r=>String(r[i]??'').length))+2)}));XLSX.utils.book_append_sheet(wb,ws,t.n)});
- saveFile('assolement-'+TODAY+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+/* ---- Export Excel en couleurs : classeur écrit directement (styles, couleurs, impression A3) ---- */
+const XPC={g0:'143D2A',g1:'1F6A40',g2:'2E7D4F',mint:'E6F2EA',zeb:'F4F9F5',line:'D5E2D9',txt:'1D3B2A',mut:'6B7F72',cmd:'8E6BBF',rec:'4A90D9',sem:'F2C94C',pla:'2E9E5B',pep:'FBF0C4',gro:'D8EDDC',har:'F28C3B',red:'C0392B'};
+function xpEsc(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function xpCol(c){let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s}
+function xpSerial(d){return Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(1899,11,30))/864e5)}
+function XStyles(){const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],nfs=[],xfs=[],map={};
+ const idx=(a,x)=>{let i=a.indexOf(x);if(i<0){i=a.length;a.push(x)}return i};
+ const api={get(o){o=o||{};const k=JSON.stringify(o);if(k in map)return map[k];
+  const f=idx(fonts,`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||11}"/><color rgb="FF${o.c||XPC.txt}"/><name val="Calibri"/></font>`),
+  fl=o.f?idx(fills,`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.f}"/><bgColor indexed="64"/></patternFill></fill>`):0,
+  side=(n,col,st)=>`<${n} style="${st}"><color rgb="FF${col}"/></${n}>`,
+  bd=o.bd?idx(borders,`<border>${side('left',o.bd,'thin')}${side('right',o.bd,'thin')}${side('top',o.bd,'thin')}${side('bottom',o.bb?o.bb:o.bd,o.bb?'medium':'thin')}<diagonal/></border>`):0,
+  nf=o.nf?164+idx(nfs,o.nf):0,
+  al=`<alignment${o.h?` horizontal="${o.h}"`:''} vertical="${o.v||'center'}"${o.w?' wrapText="1"':''}${o.rot?` textRotation="${o.rot}"`:''}/>`;
+  const x=`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="${bd}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`;
+  return map[k]=idx(xfs,x)},
+  xml(){return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${nfs.length?`<numFmts count="${nfs.length}">${nfs.map((n,i)=>`<numFmt numFmtId="${164+i}" formatCode="${xpEsc(n)}"/>`).join('')}</numFmts>`:''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}};
+ api.get({});return api}
+function XSheet(name,st){const sh={name:name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31),st,c:{},h:{},cols:[],merges:[],freeze:null,filter:'',tab:'',paper:8,titles:'',grid:false,zoom:100};
+ sh.set=(r,c,v,o)=>{(sh.c[r]||(sh.c[r]={}))[c]={v,s:st.get(o)}};
+ sh.fill=(r,c0,c1,o)=>{for(let c=c0;c<=c1;c++){if(!(sh.c[r]&&sh.c[r][c]))sh.set(r,c,null,o)}};
+ sh.merge=(r0,c0,r1,c1)=>sh.merges.push(xpCol(c0)+(r0+1)+':'+xpCol(c1)+(r1+1));
+ sh.xml=(first)=>{const rows=Object.keys(sh.c).map(Number).sort((a,b)=>a-b);let maxc=0;
+  const sd=rows.map(r=>{const cs=Object.keys(sh.c[r]).map(Number).sort((a,b)=>a-b);maxc=Math.max(maxc,cs[cs.length-1]);
+   return`<row r="${r+1}"${sh.h[r]?` ht="${sh.h[r]}" customHeight="1"`:''}>${cs.map(c=>{const x=sh.c[r][c],ref=xpCol(c)+(r+1);let v=x.v;
+    if(v===null||v===undefined||v==='')return`<c r="${ref}" s="${x.s}"/>`;
+    if(typeof v==='number'&&isFinite(v))return`<c r="${ref}" s="${x.s}"><v>${Math.round(v*1e6)/1e6}</v></c>`;
+    return`<c r="${ref}" s="${x.s}" t="inlineStr"><is><t xml:space="preserve">${xpEsc(v)}</t></is></c>`}).join('')}</row>`}).join('');
+  const pane=sh.freeze?`<pane${sh.freeze[1]?` xSplit="${sh.freeze[1]}"`:''}${sh.freeze[0]?` ySplit="${sh.freeze[0]}"`:''} topLeftCell="${xpCol(sh.freeze[1])}${sh.freeze[0]+1}" activePane="${sh.freeze[0]&&sh.freeze[1]?'bottomRight':sh.freeze[0]?'bottomLeft':'topRight'}" state="frozen"/>`:'';
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr>${sh.tab?`<tabColor rgb="FF${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${xpCol(maxc)}${(rows[rows.length-1]||0)+1}"/><sheetViews><sheetView workbookViewId="0"${first?' tabSelected="1"':''} showGridLines="${sh.grid?1:0}" zoomScale="${sh.zoom}" zoomScaleNormal="${sh.zoom}">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${sh.cols.length?`<cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${sd}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${sh.paper}" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8Mulot, planification maraîchère&amp;R&amp;8Page &amp;P sur &amp;N</oddFooter></headerFooter></worksheet>`};
+ return sh}
+function xpZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+ const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+ files.forEach(f=>{const nm=enc.encode(f.n),b=enc.encode(f.t),c=crc(b),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,b);
+  const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint16(12,tm,true);g.setUint16(14,dt,true);g.setUint32(16,c,true);g.setUint32(20,b.length,true);g.setUint32(24,b.length,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
+  cd.push(new Uint8Array(g.buffer),nm);off+=30+nm.length+b.length});
+ let cs=0;cd.forEach(x=>cs+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xpDelais(){const p=S.plus||{};return{dl:p.dlCmd!=null&&p.dlCmd!==''?Math.max(0,+p.dlCmd||0):14,rm:p.dlRec!=null&&p.dlRec!==''?Math.max(0,+p.dlRec||0):7}}
+function xpCells(s){const a=K[s.id];if(!a||!a.st)return'<td><td>';const d=xpDates(s),base=d.sem||d.st,fait=s.sf||s.rf||base<TODAY,late=!fait&&d.com<TODAY;return`<td class="${late?'warn':''}" title="Délai de livraison ${xpDelais().dl} jours avant la réception">${late?'⚠ ':''}${fr(d.com)}<td>${fr(d.rec)}`}
+function XD(k,v){S.plus=S.plus||{};S.plus[k]=v===''?'':Math.max(0,Math.round(+v||0));later()}
+function xpDates(s){const a=K[s.id],{dl,rm}=xpDelais(),base=a.sem||a.st,rec=addD(base,-rm),com=addD(rec,-dl);return{com,rec,sem:a.sem||'',st:a.st,mat:a.mat||'',fin:a.fin||'',pep:!!a.sem}}
+function xpTitle(sh,y,titre,sous,ncol){const st=sh.st;sh.set(0,0,titre,{b:1,sz:20,c:'FFFFFF',f:XPC.g0,h:'left'});sh.fill(0,1,ncol-1,{f:XPC.g0});sh.merge(0,0,0,ncol-1);sh.h[0]=34;
+ sh.set(1,0,sous,{i:1,sz:10,c:XPC.mut,f:XPC.mint,h:'left'});sh.fill(1,1,ncol-1,{f:XPC.mint});sh.merge(1,0,1,ncol-1);sh.h[1]=18}
+function xpFerme(){try{return(ENT&&ENT().nom)||''}catch(e){return''}}
+function xpPoster(wb,y){
+ const st=wb.st,sh=XSheet('Année en semaines',st),ws0=lundi(y+'-01-01'),W=[];for(let d=ws0;d<=y+'-12-31';d=addD(d,7))W.push(d);
+ const NC=4,N=NC+W.length,fin0=y+'-01-01',fin1=y+'-12-31',sr=S.series.filter(s=>K[s.id]&&K[s.id].st&&K[s.id].fam!=='Engrais vert'||K[s.id]&&K[s.id].st).filter(s=>{const d=xpDates(s);return d.com<=fin1&&(d.fin||d.st)>=fin0});
+ sh.tab=XPC.g2;sh.paper=8;sh.zoom=90;sh.cols=[11,22,16,7,...W.map(()=>3.6)];
+ xpTitle(sh,y,'Planification '+y+(xpFerme()?' · '+xpFerme():''),'Ton année semaine par semaine : commander, recevoir, semer, planter, récolter. Édité le '+fr(TODAY)+' avec Mulot.',N);
+ const LEG=[['C','Commande',XPC.cmd,'FFFFFF'],['R','Réception',XPC.rec,'FFFFFF'],['S','Semis',XPC.sem,XPC.txt],['','En pépinière',XPC.pep,XPC.txt],['P','Plantation',XPC.pla,'FFFFFF'],['','Croissance',XPC.gro,XPC.txt],['H','Récolte',XPC.har,'FFFFFF']];
+ sh.h[2]=8;const per=Math.max(4,Math.floor((N-NC)/LEG.length));
+ LEG.forEach((l,i)=>{const c0=NC+i*per,c1=Math.min(N-1,c0+per-1);sh.set(3,c0,(l[0]?l[0]+'  ':'')+l[1],{b:1,sz:10,c:l[3],f:l[2],h:'center'});sh.fill(3,c0+1,c1,{f:l[2]});sh.merge(3,c0,3,c1)});sh.h[3]=20;sh.h[4]=8;
+ const MR=5,WR=6,DR=7;sh.h[MR]=22;sh.h[WR]=18;sh.h[DR]=16;let mi=-1,ms=NC;
+ const mOf=d=>+addD(d,3).slice(5,7);
+ W.forEach((d,i)=>{const m=mOf(d),last=i===W.length-1||mOf(W[i+1])!==m;if(mi!==m){mi=m;ms=NC+i}if(last){const c0=ms,c1=NC+i;sh.set(MR,c0,MOIS[m].charAt(0).toUpperCase()+MOIS[m].slice(1),{b:1,sz:11,c:'FFFFFF',f:m%2?XPC.g1:XPC.g2,h:'center'});sh.fill(MR,c0+1,c1,{f:m%2?XPC.g1:XPC.g2});if(c1>c0)sh.merge(MR,c0,MR,c1)}
+  sh.set(WR,NC+i,sem(d),{b:1,sz:8,c:XPC.txt,f:XPC.mint,h:'center',bd:XPC.line});sh.set(DR,NC+i,+d.slice(8,10),{sz:8,c:XPC.mut,f:XPC.mint,h:'center',bd:XPC.line})});
+ [['Planche',0],['Culture',1],['Variété',2],['m²',3]].forEach(([t,c])=>{sh.set(MR,c,t,{b:1,c:'FFFFFF',f:XPC.g0,h:c>1?'center':'left'});sh.set(WR,c,null,{f:XPC.g0});sh.set(DR,c,null,{f:XPC.g0});sh.merge(MR,c,DR,c)});
+ sh.freeze=[DR+1,NC];
+ let r=DR+1;const pi=Object.fromEntries(S.pl.map((p,i)=>[p.id,i])),gs={};
+ sr.forEach(s=>{const j=(PL[s.p]||{}).j||'Sans jardin';(gs[j]=gs[j]||[]).push(s)});
+ const ev=(d,ws,we)=>d&&d>=ws&&d<=we;
+ if(!sr.length){sh.set(r,0,'Aucune culture planifiée pour '+y+'. Ajoute des séries dans le Planning pour remplir cette affiche.',{i:1,c:XPC.mut});sh.merge(r,0,r,N-1)}
+ Object.keys(gs).sort((a,b)=>a.localeCompare(b,'fr')).forEach(j=>{
+  sh.set(r,0,j,{b:1,sz:12,c:XPC.g0,f:XPC.mint,h:'left',bd:XPC.line});sh.fill(r,1,N-1,{f:XPC.mint,bd:XPC.line});sh.merge(r,0,r,N-1);sh.h[r]=22;r++;
+  gs[j].sort((a,b)=>(pi[a.p]??99)-(pi[b.p]??99)||K[a.id].st.localeCompare(K[b.id].st)).forEach(s=>{const a=K[s.id],d=xpDates(s);
+   sh.set(r,0,s.p,{b:1,h:'left',bd:XPC.line});sh.set(r,1,s.c,{h:'left',bd:XPC.line});sh.set(r,2,s.v||'',{sz:10,c:XPC.mut,h:'left',bd:XPC.line});sh.set(r,3,s.s,{sz:10,h:'center',bd:XPC.line,nf:'0.#'});sh.h[r]=19;
+   W.forEach((w,i)=>{const we=addD(w,6);let t='',f='',c='FFFFFF';
+    if(d.mat&&d.fin&&w<=d.fin&&we>=d.mat){t='H';f=XPC.har}
+    else if(ev(d.st,w,we)){t=d.pep?'P':'S';f=d.pep?XPC.pla:XPC.sem;c=d.pep?'FFFFFF':XPC.txt}
+    else if(d.pep&&ev(d.sem,w,we)){t='S';f=XPC.sem;c=XPC.txt}
+    else if(ev(d.rec,w,we)){t='R';f=XPC.rec}
+    else if(ev(d.com,w,we)){t='C';f=XPC.cmd}
+    else if(d.pep&&d.sem&&w>d.sem&&w<d.st){f=XPC.pep}
+    else if(d.st&&d.mat&&w>d.st&&we<d.mat){f=XPC.gro}
+    sh.set(r,NC+i,t,{b:1,sz:9,c:c,f:f||undefined,h:'center',bd:'E3EBE5'})});r++})});
+ r++;sh.set(r,0,'Les dates de commande et de réception se calculent avec ton délai de livraison ('+xpDelais().dl+' jours) et ta marge avant semis ('+xpDelais().rm+' jours). Tu peux les régler dans Export et sauvegarde.',{i:1,sz:9,c:XPC.mut});sh.merge(r,0,r,N-1);
+ sh.titles='$'+(MR+1)+':$'+(DR+1);return sh}
+function xpCmd(wb,y){
+ const st=wb.st,sh=XSheet('Commandes et réceptions',st),H=['Culture','Variété','Planche','m²','Plants ou graines (+15 %)','À commander avant','Reçu vers','Semis en pépinière','Plantation ou semis','Première récolte','Fin de récolte','Commandé','Reçu'],N=H.length,fin0=y+'-01-01',fin1=y+'-12-31';
+ sh.tab=XPC.cmd;sh.cols=[20,16,10,7,14,15,13,15,15,15,15,11,9];
+ xpTitle(sh,y,'À commander en '+y,'Classé par date de commande. Coche « Commandé » puis « Reçu » au fur et à mesure.',N);
+ H.forEach((h,i)=>sh.set(2,i,h,{b:1,c:'FFFFFF',f:XPC.g1,h:i>2?'center':'left',w:1,bd:XPC.g1}));sh.h[2]=34;sh.freeze=[3,1];
+ const L=S.series.filter(s=>K[s.id]&&K[s.id].st).map(s=>({s,d:xpDates(s),a:K[s.id]})).filter(x=>x.d.com<=fin1&&(x.d.fin||x.d.st)>=fin0).sort((p,q)=>p.d.com.localeCompare(q.d.com)||p.s.c.localeCompare(q.s.c,'fr'));
+ let r=3,cur='',z=0;const dc=(v,o)=>({h:'center',bd:XPC.line,nf:'dd/mm/yyyy',...o});
+ if(!L.length){sh.set(r,0,'Rien à commander : ajoute des séries dans le Planning.',{i:1,c:XPC.mut});sh.merge(r,0,r,N-1)}
+ L.forEach(x=>{const m=x.d.com.slice(0,7);if(m!==cur){cur=m;z=0;const lab=MOIS[+m.slice(5,7)];sh.set(r,0,'À commander en '+lab+(m.slice(0,4)!==String(y)?' '+m.slice(0,4):''),{b:1,sz:12,c:XPC.g0,f:XPC.mint,h:'left',bd:XPC.line});sh.fill(r,1,N-1,{f:XPC.mint,bd:XPC.line});sh.merge(r,0,r,N-1);sh.h[r]=22;r++}
+  const f=z%2?XPC.zeb:undefined,b={bd:XPC.line,f};
+  sh.set(r,0,x.s.c,{...b,b:1,h:'left'});sh.set(r,1,x.s.v||'',{...b,h:'left',c:XPC.mut});sh.set(r,2,x.s.p,{...b,h:'left'});sh.set(r,3,x.s.s,{...b,h:'center',nf:'0.#'});sh.set(r,4,x.a.plants,{...b,h:'center',nf:'#,##0'});
+  sh.set(r,5,xpSerial(x.d.com),dc(0,{f:XPC.cmd,c:'FFFFFF',b:1}));sh.set(r,6,xpSerial(x.d.rec),dc(0,{f:XPC.rec,c:'FFFFFF',b:1}));
+  sh.set(r,7,x.d.sem?xpSerial(x.d.sem):'',dc(0,{f:x.d.sem?XPC.sem:f}));sh.set(r,8,xpSerial(x.d.st),dc(0,{f:XPC.pla,c:'FFFFFF',b:1}));
+  sh.set(r,9,x.d.mat?xpSerial(x.d.mat):'',dc(0,{f:x.d.mat?XPC.har:f,c:'FFFFFF',b:1}));sh.set(r,10,x.d.fin?xpSerial(x.d.fin):'',dc(0,{f:x.d.fin?XPC.har:f,c:'FFFFFF'}));
+  sh.set(r,11,'☐',{...b,h:'center',sz:14});sh.set(r,12,'☐',{...b,h:'center',sz:14});sh.h[r]=21;r++;z++});
+ sh.titles='$3:$3';return sh}
+function xpRecolte(wb,y){
+ const st=wb.st,sh=XSheet('Récoltes par semaine',st),ws0=lundi(y+'-01-01'),W=[];for(let d=ws0;d<=y+'-12-31';d=addD(d,7))W.push(d);
+ const NC=2,N=NC+W.length,g={};
+ S.series.forEach(s=>{const a=K[s.id];if(!a||!a.mat||!a.fin||!a.kg)return;const dur=Math.max(1,(D(a.fin)-D(a.mat))/864e5+1),row=g[s.c]||(g[s.c]=W.map(()=>0));
+  W.forEach((w,i)=>{const we=addD(w,6),o0=w>a.mat?w:a.mat,o1=we<a.fin?we:a.fin,ov=(D(o1)-D(o0))/864e5+1;if(ov>0)row[i]+=a.kg*ov/dur})});
+ const names=Object.keys(g).sort((a,b)=>a.localeCompare(b,'fr')),mx=Math.max(1,...names.flatMap(n=>g[n]));
+ sh.tab=XPC.har;sh.cols=[22,9,...W.map(()=>4.2)];sh.zoom=90;
+ xpTitle(sh,y,'Récoltes prévues en '+y+' (kg par semaine)','Estimation : chaque série est répartie sur sa fenêtre de récolte. Plus la case est foncée, plus il y a à récolter.',N);
+ sh.set(2,0,'Culture',{b:1,c:'FFFFFF',f:XPC.g1});sh.set(2,1,'Total kg',{b:1,c:'FFFFFF',f:XPC.g1,h:'center'});
+ W.forEach((w,i)=>sh.set(2,NC+i,sem(w),{b:1,sz:8,c:'FFFFFF',f:XPC.g1,h:'center'}));sh.h[2]=20;sh.freeze=[3,NC];
+ const shade=v=>{if(v<=0)return'';const t=v/mx;return t>.66?'E8742A':t>.33?'F5A864':t>.1?'FAD0A5':'FDEBD8'};
+ let r=3;if(!names.length){sh.set(r,0,'Aucune récolte prévue : renseigne les rendements dans le Catalogue.',{i:1,c:XPC.mut});sh.merge(r,0,r,N-1)}
+ names.forEach((n,k)=>{const f=k%2?XPC.zeb:undefined,tot=g[n].reduce((a,b)=>a+b,0);sh.set(r,0,n,{b:1,bd:XPC.line,f,h:'left'});sh.set(r,1,Math.round(tot),{bd:XPC.line,f,h:'center',nf:'#,##0'});
+  g[n].forEach((v,i)=>sh.set(r,NC+i,v>=0.5?Math.round(v):'',{sz:8,bd:'E3EBE5',h:'center',f:shade(v)||undefined,c:v/mx>.5?'FFFFFF':XPC.txt}));sh.h[r]=19;r++});
+ if(names.length){sh.set(r,0,'Total',{b:1,f:XPC.mint,bd:XPC.line});sh.set(r,1,Math.round(names.reduce((a,n)=>a+g[n].reduce((x,y2)=>x+y2,0),0)),{b:1,f:XPC.mint,bd:XPC.line,h:'center',nf:'#,##0'});
+  W.forEach((w,i)=>sh.set(r,NC+i,Math.round(names.reduce((a,n)=>a+g[n][i],0))||'',{b:1,sz:8,f:XPC.mint,bd:XPC.line,h:'center'}))}
+ sh.titles='$3:$3';return sh}
+function xpTable(wb,t,k,y){
+ const st=wb.st,sh=XSheet(t.n,st),H=t.h,N=H.length,pal=[XPC.g2,'3C7DC4','8E6BBF',XPC.har,'2E9E5B','C0568C','5A8F9E'];
+ sh.tab=pal[k%pal.length];xpTitle(sh,y,t.n,'Mulot · export du '+fr(TODAY)+(xpFerme()?' · '+xpFerme():''),N);
+ H.forEach((h,i)=>sh.set(2,i,h,{b:1,c:'FFFFFF',f:XPC.g1,h:'left',w:1,bd:XPC.g1}));sh.h[2]=32;
+ const isE=H.map(h=>/€/.test(h)),isDate=/^\d{4}-\d\d-\d\d$/;
+ t.r.forEach((row,ri)=>{const f=ri%2?XPC.zeb:undefined;H.forEach((h,i)=>{let v=row[i];const o={bd:XPC.line,f,h:typeof v==='number'?'right':'left'};
+  if(typeof v==='string'&&isDate.test(v)){v=xpSerial(v);o.nf='dd/mm/yyyy';o.h='center'}
+  else if(typeof v==='number'){o.nf=isE[i]?'#,##0.00 "€"':'#,##0.##'}
+  else if(typeof v==='string'&&/\(!\)/.test(v)){o.c=XPC.red;o.b=1}
+  sh.set(3+ri,i,v,o)})});
+ sh.cols=H.map((h,i)=>Math.min(40,Math.max(10,String(h).length*1.1+2,...t.r.slice(0,300).map(r=>String(r[i]??'').length+2))));
+ sh.freeze=[3,1];if(t.r.length)sh.filter='A3:'+xpCol(N-1)+(3+t.r.length);sh.titles='$3:$3';return sh}
+async function xl(){
+ const y=ui.y||ty;let blob;
+ try{const st=new XStyles(),wb={st},sheets=[xpPoster(wb,y),xpCmd(wb,y),xpRecolte(wb,y)];
+  tables(y,1).forEach((t,k)=>sheets.push(xpTable(wb,t,k,y)));
+  const seen={};sheets.forEach(s=>{let n=s.name,i=2;while(seen[n.toLowerCase()])n=s.name.slice(0,28)+' '+(i++);s.name=n;seen[n.toLowerCase()]=1});
+  const dn=sheets.map((s,i)=>s.titles?`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${s.name.replace(/'/g,"''")}'!${s.titles}</definedName>`:'').join('');
+  const F=[{n:'[Content_Types].xml',t:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+  {n:'_rels/.rels',t:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {n:'xl/workbook.xml',t:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xpEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${dn?`<definedNames>${dn}</definedNames>`:''}</workbook>`},
+  {n:'xl/_rels/workbook.xml.rels',t:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {n:'xl/styles.xml',t:st.xml()},...sheets.map((s,i)=>({n:`xl/worksheets/sheet${i+1}.xml`,t:s.xml(i===0)}))];
+  blob=xpZip(F)}catch(e){console.error(e);ui.msg='Export Excel impossible : '+(e&&e.message||e);return R()}
+ window.__xlBlob=blob;await saveFile('mulot-planification-'+y+'-'+TODAY+'.xlsx',await blob.arrayBuffer())}
+
 function csv(){const t=tables(ui.y||ty,1)[0];saveFile('planning-'+TODAY+'.csv','\ufeff'+[t.h,...t.r].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'))}
 function pdf(){if(!window.jspdf){ui.msg='Bibliothèque PDF non chargée.';return R()}
  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),y=ui.y||ty,cl=s=>String(s??'').replace(/€/g,'EUR').replace(/’/g,"'").replace(/→/g,'>').replace(/[^\x00-\xFF]/g,'');
@@ -1283,7 +1420,7 @@ function vExport(){const o=DL||!window.claude?'':' disabled',row=(t,d,b)=>`<div 
  return`<div class="bar">${yearSel('y')}<span class="mut">L’année choisie sert aux exports Commandes, Finances, Rentabilité et PDF</span></div>
 ${row('💾 Sauvegarde complète','Toutes tes données dans un fichier .json. Dernière sauvegarde : '+(S.lb||'jamais'),`<button class="btn pri" onclick="bk()"${o}>Télécharger</button>`)}
 ${row('📂 Restaurer','Choisis un fichier de sauvegarde .json',`<input type="file" accept=".json,application/json" onchange="restoreFile(this)">`)}
-${row('📊 Excel / Numbers','Classeur .xlsx avec 7 feuilles (planning, rotation, commandes, finances, rentabilité, parcellaire, catalogue). Numbers, Excel et Google Sheets l’ouvrent directement.',`<button class="btn pri" onclick="xl()"${o}>Exporter .xlsx</button>`)}
+${row('📊 Excel / Numbers',`Classeur en couleurs à imprimer en A3 : l’année en semaines (commande, réception, semis, plantation, récolte), les commandes de graines et plants avec dates, les récoltes par semaine, puis tous tes tableaux. Numbers, Excel et Google Sheets l’ouvrent directement.<br><span class="mut">Délai de livraison <input type="number" min="0" style="width:60px" value="${xpDelais().dl}" onchange="XD('dlCmd',this.value)"> jours · reçu <input type="number" min="0" style="width:60px" value="${xpDelais().rm}" onchange="XD('dlRec',this.value)"> jours avant le semis</span>`,`<button class="btn pri" onclick="xl()"${o}>Exporter .xlsx</button>`)}
 ${row('📥 Importer ton Excel','Relit Catalogue, Parcellaire et Planning d’un fichier .xlsx. Remplace les données actuelles.',`<input type="file" accept=".xlsx" onchange="impXlsx(this)">`)}
 ${row('📄 PDF','Rapport de l’année à imprimer ou à partager',`<button class="btn pri" onclick="pdf()"${o}>Exporter en PDF</button>`)}
 ${row('🧾 CSV','Planning seul, séparateur point-virgule',`<button class="btn" onclick="csv()"${o}>Exporter .csv</button>`)}
@@ -1968,7 +2105,7 @@ window.profOpen=(keep)=>{if(!keep){window.__prof=null;const o=P().profil;if(o){c
   const A={plan:['start','Choisir mes cultures de saison'],recolte:['journal','Noter une récolte'],vente:['tarifs','Régler mes prix et ouvrir la vente'],equipe:['equipe','Inviter mon équipe'],terrain:['carte','Placer ma ferme sur la carte']},acts=(d.r.but||['plan']).slice(0,3).map(k=>A[k]).filter(Boolean);if(!acts.length)acts.push(A.plan);
   body=`<h2 style="margin:0 0 6px;font-size:1.3rem">Merci, voilà par où commencer</h2><p class="mut" style="margin:0 0 12px">D’après tes réponses, la formule <b>${rec}</b> te correspond. Tu as 30 jours d’essai, sans carte. Tu peux changer d’avis à tout moment.</p><div style="display:flex;flex-direction:column;gap:8px">${acts.map(([t,l],i)=>`<button class="btn${i?'':' pri'}" style="justify-content:flex-start;text-align:left;min-height:46px" onclick="profGo('${t}')">${i+1}. ${l}</button>`).join('')}</div><div class="bar" style="margin-top:14px;justify-content:space-between"><button class="btn" onclick="profBack()">Retour</button><button class="btn" onclick="profDone()">Je regarde d’abord</button></div>`}
  w.innerHTML=`<div style="position:relative;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:22px 20px 18px">${d.i===0?'<h1 style="margin:0 0 4px;font-size:1.05rem;color:var(--acc)">Bienvenue sur Mulot</h1><p class="mut" style="margin:0 0 14px;font-size:13.5px">5 questions rapides pour adapter Mulot à ta ferme. Tu peux passer ou modifier plus tard dans Compte.</p>':''}${body}${d.i<n?`<p style="margin:12px 0 0;text-align:center"><button class="btn" onclick="profLater()" style="border-color:transparent;background:none;color:var(--mut);font-size:13px">Plus tard</button></p>`:''}</div>`;document.body.appendChild(w)};
-window.APP_V=109;window.appMaj=async()=>{try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister();const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(e){}const u=new URL(location.href);u.searchParams.delete('ouvrir');u.searchParams.set('v',Date.now());location.replace(u.toString())};
+window.APP_V=111;window.appMaj=async()=>{try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister();const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(e){}const u=new URL(location.href);u.searchParams.delete('ouvrir');u.searchParams.set('v',Date.now());location.replace(u.toString())};
 window.verCard=()=>`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Version de l’application : ${APP_V}</b><p class="mut" style="margin:4px 0 8px">Si une nouveauté n’apparaît pas, touche ce bouton pour recharger la dernière version.</p><button class="btn" onclick="appMaj()">Mettre à jour maintenant</button></div></div>`;
 window.presCard=()=>`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Découvrir Mulot</b><p class="mut" style="margin:4px 0 8px">La présentation de toutes les fonctionnalités et des formules.</p><a class="btn" href="https://mulot-app.fr/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Voir la présentation</a></div></div>`;window.profCard=()=>{return presCard()+verCard()+profCard0()};window.profCard0=()=>{const p=P().profil,L={inst:'installé(e)',proj:'en projet',jar:'grand potager',form:'en formation',s1:'moins de 1 000 m²',s2:'1 000 à 5 000 m²',s3:'5 000 m² à 1 ha',s4:'plus d’1 ha',s0:'surface à définir'};return`<div class="card"><div style="flex:0 0 100%;width:100%"><b>Mon profil</b><p class="mut" style="margin:4px 0 8px">${p?`Tu es ${esc(L[p.act]||'—')}, ${esc(L[p.surf]||'surface à définir')}. Formule conseillée : ${profReco()}.`:'Réponds à 5 questions pour que Mulot s’adapte à ta ferme.'}</p><button class="btn" onclick="profOpen(0)">${p?'Refaire le questionnaire':'Répondre aux questions'}</button></div></div>`};
 window.profCheck=()=>{try{if(!SBU||window.__demoMode||document.getElementById('profwiz'))return !!document.getElementById('profwiz');if((localStorage.getItem('pl_role')||'gerant')!=='gerant')return false;if(P().profil||localStorage.getItem('mulot_prof_'+SBU.id))return false;const w=window.__sub;if(w&&w.rows&&w.rows.length)return false;try{localStorage.setItem('mulot_prof_'+SBU.id,'1')}catch(e){}profOpen(0);return true}catch(e){return false}};
